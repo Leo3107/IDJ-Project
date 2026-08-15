@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "C:/Users/leomi/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/g++.exe",
+      "args": [
+        "-g",
+        "-std=c++17",
+        "-I",
+        "include",
+        "-I",
+        "C:/SDL3-3.4.14/include",
+        "-L",
+        "C:/SDL3-3.4.14/lib",
+        "src/main.cpp",
+        "src/Game.cpp",
+        "src/State.cpp",
+        "src/Sprite.cpp",
+        "src/Music.cpp",
+        "-lSDL3",
+        "-lSDL3_image",
+        "-lSDL3_mixer",
+        "-static-libgcc",
+        "-static-libstdc++",
+        "-mwindows",
+        "-o",
+        "${workspaceFolder}/Trabalho1.exe"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": ["$gcc"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
