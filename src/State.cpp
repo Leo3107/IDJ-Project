@@ -3,6 +3,7 @@
 
 #include "State.h"
 #include "SpriteRenderer.h"
+#include "Zombie.h"
 
 State::State() {
     quitRequested = false;
@@ -16,11 +17,15 @@ State::~State() {
 void State::LoadAssets() {
     GameObject* bg = new GameObject();
     SpriteRenderer* bgRenderer = new SpriteRenderer(*bg, "recursos/img/Background.png");
-    SpriteRenderer* zbRenderer = new SpriteRenderer(*bg, "recursos/img/Enemy.png", 600, 450);
     bg->AddComponent(bgRenderer);
     AddObject(bg);
-    zb->AddComponent(zbRenderer);
-    AddObject(zb);
+
+    GameObject* zombie = new GameObject();
+    Zombie* zombieComponent = new Zombie(*zombie);
+    zombie->AddComponent(zombieComponent);
+    zombie->box.x = 600;
+    zombie->box.y = 450;
+    AddObject(zombie);
 
     music.Open("recursos/audio/BGM.wav");
     music.Play();

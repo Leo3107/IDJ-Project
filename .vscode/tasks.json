@@ -25,6 +25,8 @@
         "src/Animation.cpp",
         "src/GameObject.cpp",
         "src/SpriteRenderer.cpp",
+        "src/Animator.cpp",
+        "src/Zombie.cpp",
         "-lSDL3",
         "-lSDL3_image",
         "-lSDL3_mixer",
