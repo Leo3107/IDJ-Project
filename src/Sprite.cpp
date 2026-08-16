@@ -76,3 +76,11 @@ int Sprite::GetHeight() {
 bool Sprite::IsOpen() {
     return texture != nullptr;
 }
+
+void Sprite::SetFrame(int frame){
+
+}
+
+void Sprite::SetFrameCount(int frameCountW, int frameCountH){
+    
+}

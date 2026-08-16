@@ -8,6 +8,10 @@ State::State() {
     LoadAssets();
 }
 
+State::~State(){
+    
+}
+
 void State::LoadAssets() {
     bg.Open("recursos/img/Background.png");
 
