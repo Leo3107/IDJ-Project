@@ -1,7 +1,10 @@
 #pragma once
 
-#include "Sprite.h"
+#include <vector>
+#include <memory>
+
 #include "Music.h"
+#include "GameObject.h"
 
 class State {
 public:
@@ -16,8 +19,7 @@ public:
     bool QuitRequested();
 
 private:
-    Sprite bg;
     Music music;
     bool quitRequested;
-    std::vector<std::unique_ptr<GameObject>> ObjectArray;
+    std::vector<std::unique_ptr<GameObject>> objectArray;
 };

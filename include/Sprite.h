@@ -8,7 +8,7 @@
 class Sprite {
 public:
     Sprite();
-    Sprite(std::string file, frameCountW : int = 1, frameCountH : int = 1);
+    Sprite(std::string file, int frameCountW = 1, int frameCountH = 1);
     ~Sprite();
 
     void Open(std::string file);
@@ -21,7 +21,7 @@ public:
     bool IsOpen();
 
     void SetFrame(int frame);
-    void SetFrameCount(int frameCountW, int frameCountH)
+    void SetFrameCount(int frameCountW, int frameCountH);
 
 private:
     SDL_Texture* texture;
