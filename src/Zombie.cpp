@@ -3,6 +3,7 @@
 #include "SpriteRenderer.h"
 #include "Animator.h"
 #include "Animation.h"
+#include <Sound.h>
 
 Zombie::Zombie(GameObject& associated) : Component(associated) {
     hitpoints = 100;
@@ -16,6 +17,8 @@ Zombie::Zombie(GameObject& associated) : Component(associated) {
     associated.AddComponent(animator);
 
     animator->SetAnimation("walking");
+
+    Sound* deadSound = new Sound("Recursos/audio/Dead.wav");
 }
 
 void Zombie::Damage(int damage) {
@@ -26,6 +29,7 @@ void Zombie::Damage(int damage) {
         if (animator != nullptr) {
             animator->SetAnimation("dead");
         }
+        deadSound->Play(1);
     }
 }
 
@@ -36,3 +40,4 @@ void Zombie::Update(float dt) {
 
 void Zombie::Render() {
 }
+

@@ -27,6 +27,14 @@ void State::LoadAssets() {
     zombie->box.y = 450;
     AddObject(zombie);
 
+    GameObject* TileMapObject = new GameObject();
+    TileSet* tileSet = new TileSet("recursos/img/tileset.png", 16, 16);
+    TileMap* tileMap = new TileMap(*TileMapObject, "recursos/map/tileMap.txt", tileSet);
+    TileMapObject->AddComponent(tileMap);
+    TileMapObject->box.x = 0;
+    TileMapObject->box.y = 0;
+    AddObject(TileMapObject);
+
     music.Open("recursos/audio/BGM.wav");
     music.Play();
 }
