@@ -83,10 +83,10 @@ void Game::Run() {
 
         SDL_Delay(33);
     }
-    void Resources::ClearImages();
-    void Resources::ClearMusics();
-    void Resources::ClearSounds();
 
+    Resources::ClearImages();
+    Resources::ClearMusics();
+    Resources::ClearSounds();
 }
 
 SDL_Renderer* Game::GetRenderer() {

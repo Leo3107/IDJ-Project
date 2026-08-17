@@ -4,6 +4,8 @@
 #include "State.h"
 #include "SpriteRenderer.h"
 #include "Zombie.h"
+#include "TileSet.h"
+#include "TileMap.h"
 
 State::State() {
     quitRequested = false;
@@ -28,26 +30,26 @@ void State::LoadAssets() {
     AddObject(zombie);
 
     GameObject* zombie2 = new GameObject();
-    Zombie* zombieComponent = new Zombie(*zombie2);
-    zombie->AddComponent(zombieComponent);
-    zombie->box.x = 200;
-    zombie->box.y = 200;
+    Zombie* zombieComponent2 = new Zombie(*zombie2);
+    zombie2->AddComponent(zombieComponent2);
+    zombie2->box.x = 200;
+    zombie2->box.y = 200;
     AddObject(zombie2);
 
     GameObject* zombie3 = new GameObject();
-    Zombie* zombieComponent = new Zombie(*zombie3);
-    zombie->AddComponent(zombieComponent);
-    zombie->box.x = 300;
-    zombie->box.y = 300;
+    Zombie* zombieComponent3 = new Zombie(*zombie3);
+    zombie3->AddComponent(zombieComponent3);
+    zombie3->box.x = 300;
+    zombie3->box.y = 300;
     AddObject(zombie3);
 
-    GameObject* TileMapObject = new GameObject();
-    TileSet* tileSet = new TileSet("recursos/img/tileset.png", 16, 16);
-    TileMap* tileMap = new TileMap(*TileMapObject, "recursos/map/tileMap.txt", tileSet);
-    TileMapObject->AddComponent(tileMap);
-    TileMapObject->box.x = 0;
-    TileMapObject->box.y = 0;
-    AddObject(TileMapObject);
+    GameObject* tileMapObject = new GameObject();
+    TileSet* tileSet = new TileSet(64, 64, "recursos/img/Tileset.png");
+    TileMap* tileMap = new TileMap(*tileMapObject, "recursos/map/map.txt", tileSet);
+    tileMapObject->AddComponent(tileMap);
+    tileMapObject->box.x = 0;
+    tileMapObject->box.y = 0;
+    AddObject(tileMapObject);
 
     music.Open("recursos/audio/BGM.wav");
     music.Play();

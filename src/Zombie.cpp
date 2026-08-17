@@ -3,9 +3,8 @@
 #include "SpriteRenderer.h"
 #include "Animator.h"
 #include "Animation.h"
-#include <Sound.h>
 
-Zombie::Zombie(GameObject& associated) : Component(associated) {
+Zombie::Zombie(GameObject& associated) : Component(associated), deathSound("recursos/audio/Dead.wav") {
     hitpoints = 100;
 
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "recursos/img/Enemy.png", 3, 2);
@@ -17,11 +16,15 @@ Zombie::Zombie(GameObject& associated) : Component(associated) {
     associated.AddComponent(animator);
 
     animator->SetAnimation("walking");
-
-    Sound* deadSound = new Sound("Recursos/audio/Dead.wav");
 }
 
 void Zombie::Damage(int damage) {
+    // Sem essa guarda, Update chamaria Damage(1) todo frame mesmo depois de
+    // morto, tocando deathSound repetidamente para sempre.
+    if (hitpoints <= 0) {
+        return;
+    }
+
     hitpoints -= damage;
 
     if (hitpoints <= 0) {
@@ -29,7 +32,7 @@ void Zombie::Damage(int damage) {
         if (animator != nullptr) {
             animator->SetAnimation("dead");
         }
-        deadSound->Play(1);
+        deathSound.Play(1);
     }
 }
 
@@ -40,4 +43,3 @@ void Zombie::Update(float dt) {
 
 void Zombie::Render() {
 }
-

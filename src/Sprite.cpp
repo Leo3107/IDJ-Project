@@ -1,12 +1,10 @@
 #define INCLUDE_SDL
-#define INCLUDE_SDL_IMAGE
 #include "SDL_include.h"
 
 #include "Sprite.h"
-#include "Game.h"
 #include "Resources.h"
+#include "Game.h"
 
-#include <iostream>
 #include <algorithm>
 
 Sprite::Sprite() {
@@ -27,21 +25,12 @@ Sprite::Sprite(std::string file, int frameCountW, int frameCountH) {
 }
 
 Sprite::~Sprite() {
-    if (texture != nullptr) {
-        void Resources::ClearImages();
-        texture = nullptr;
-    }
+    
 }
 
 void Sprite::Open(std::string file) {
-    if (texture != nullptr) {
-        void Resources::ClearImages();
-        texture = nullptr;
-    }
-
-    Resources::ClearImages(std::string file);
+    texture = Resources::GetImage(file);
     if (texture == nullptr) {
-        std::cerr << "Erro ao carregar imagem \"" << file << "\": " << SDL_GetError() << std::endl;
         return;
     }
 

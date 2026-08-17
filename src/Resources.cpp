@@ -13,10 +13,9 @@ std::map<std::string, MIX_Audio*> Resources::musicTable;
 std::map<std::string, MIX_Audio*> Resources::soundTable;
 
 SDL_Texture* Resources::GetImage(std::string file) {
-    for (auto& pair : imageTable) {
-        if (pair.first == file) {
-        return pair.second;
-        }
+    auto it = imageTable.find(file);
+    if (it != imageTable.end()) {
+        return it->second;
     }
 
     SDL_Texture* texture = IMG_LoadTexture(Game::GetInstance().GetRenderer(), file.c_str());
@@ -37,66 +36,51 @@ void Resources::ClearImages() {
     imageTable.clear();
 }
 
-Mix_Music* Resources::GetMusic(std::string file) {
-    for (auto& pair : musicTable) {
-        if(pair.first == file){
-        return pair.second;
+MIX_Audio* Resources::GetMusic(std::string file) {
+    auto it = musicTable.find(file);
+    if (it != musicTable.end()) {
+        return it->second;
     }
-}
 
- MIX_Mixer* mixer = Game::GetInstance().GetMixer();
-
-    music = MIX_LoadAudio(mixer, file.c_str(), false);
+    MIX_Mixer* mixer = Game::GetInstance().GetMixer();
+    MIX_Audio* music = MIX_LoadAudio(mixer, file.c_str(), false);
     if (music == nullptr) {
         std::cerr << "Erro ao carregar musica \"" << file << "\": " << SDL_GetError() << std::endl;
         return nullptr;
     }
 
-    if (track == nullptr) {
-        track = MIX_CreateTrack(mixer);
-        if (track == nullptr) {
-            std::cerr << "Erro ao criar track de audio: " << SDL_GetError() << std::endl;
-            return  nullptr;
-        }
-    }
-
-    MIX_SetTrackAudio(track, music);
-
     musicTable.insert({ file, music });
     return music;
-    
 }
 
 void Resources::ClearMusics() {
     for (auto& pair : musicTable) {
-        SDL_DestroyTexture(pair.second);
+        MIX_DestroyAudio(pair.second);
     }
 
     musicTable.clear();
 }
 
-Mix_Chunk* Resources::GetSound(std::string file) {
-    for (auto& pair : soundTable) {
-        if(pair.first == file){
-        return pair.second;
+MIX_Audio* Resources::GetSound(std::string file) {
+    auto it = soundTable.find(file);
+    if (it != soundTable.end()) {
+        return it->second;
     }
 
-    chunk = Mix_LoadWAV(file.c_str());
-
-     if (chunk == nullptr) {
+    MIX_Mixer* mixer = Game::GetInstance().GetMixer();
+    MIX_Audio* sound = MIX_LoadAudio(mixer, file.c_str(), false);
+    if (sound == nullptr) {
         std::cerr << "Erro ao carregar som \"" << file << "\": " << SDL_GetError() << std::endl;
         return nullptr;
     }
 
-    soundTable.insert({ file, chunk });
-    return chunk;
-}
-    
+    soundTable.insert({ file, sound });
+    return sound;
 }
 
 void Resources::ClearSounds() {
     for (auto& pair : soundTable) {
-        SDL_DestroyTexture(pair.second);
+        MIX_DestroyAudio(pair.second);
     }
 
     soundTable.clear();

@@ -4,8 +4,7 @@
 
 #include "Music.h"
 #include "Game.h"
-
-#include <iostream>
+#include "Resources.h"
 
 Music::Music() {
     music = nullptr;
@@ -21,10 +20,8 @@ Music::Music(std::string file) {
 Music::~Music() {
     Stop(0);
 
-    if (music != nullptr) {
-        MIX_DestroyAudio(music);
-        music = nullptr;
-    }
+    // O MIX_Audio* agora e compartilhado e gerenciado pelo Resources (que o
+    // desaloca em ClearMusics). So a track e propria dessa instancia.
     if (track != nullptr) {
         MIX_DestroyTrack(track);
         track = nullptr;
@@ -32,23 +29,16 @@ Music::~Music() {
 }
 
 void Music::Open(std::string file) {
-    if (music != nullptr) {
-        MIX_DestroyAudio(music);
-        music = nullptr;
+    music = Resources::GetMusic(file);
+    if (music == nullptr) {
+        return;
     }
 
     MIX_Mixer* mixer = Game::GetInstance().GetMixer();
 
-    music = MIX_LoadAudio(mixer, file.c_str(), false);
-    if (music == nullptr) {
-        std::cerr << "Erro ao carregar musica \"" << file << "\": " << SDL_GetError() << std::endl;
-        return;
-    }
-
     if (track == nullptr) {
         track = MIX_CreateTrack(mixer);
         if (track == nullptr) {
-            std::cerr << "Erro ao criar track de audio: " << SDL_GetError() << std::endl;
             return;
         }
     }
