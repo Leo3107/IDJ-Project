@@ -29,9 +29,9 @@ InputManager();
 bool mouseState[6];
 int MouseUpdate[6];
 
-keyState();
+bool keyState[416];
 
-keyUpdate();
+int keyUpdate[416];
 
 bool quitRequested;
 int udateCounter;

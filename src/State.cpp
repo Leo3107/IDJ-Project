@@ -6,6 +6,7 @@
 #include "Zombie.h"
 #include "TileSet.h"
 #include "TileMap.h"
+#include "InputManager.h"
 
 State::State() {
     quitRequested = false;
@@ -17,7 +18,7 @@ State::~State() {
 }
 
 void State::LoadAssets() {
-    
+
     GameObject* bg = new GameObject();
     SpriteRenderer* bgRenderer = new SpriteRenderer(*bg, "recursos/img/Background.png");
     bg->AddComponent(bgRenderer);
@@ -30,27 +31,6 @@ void State::LoadAssets() {
     tileMapObject->box.x = 0;
     tileMapObject->box.y = 0;
     AddObject(tileMapObject);
-
-    GameObject* zombie = new GameObject();
-    Zombie* zombieComponent = new Zombie(*zombie);
-    zombie->AddComponent(zombieComponent);
-    zombie->box.x = 600;
-    zombie->box.y = 450;
-    AddObject(zombie);
-
-    GameObject* zombie2 = new GameObject();
-    Zombie* zombieComponent2 = new Zombie(*zombie2);
-    zombie2->AddComponent(zombieComponent2);
-    zombie2->box.x = 200;
-    zombie2->box.y = 200;
-    AddObject(zombie2);
-
-    GameObject* zombie3 = new GameObject();
-    Zombie* zombieComponent3 = new Zombie(*zombie3);
-    zombie3->AddComponent(zombieComponent3);
-    zombie3->box.x = 300;
-    zombie3->box.y = 300;
-    AddObject(zombie3);
 
     music.Open("recursos/audio/BGM.wav");
     music.Play();
@@ -72,6 +52,18 @@ void State::Update(float dt) {
         if (objectArray[i]->IsDead()) {
             objectArray.erase(objectArray.begin() + i);
         }
+    }
+    if (InputManager::KeyPress(SDLK_ESCAPE)) {
+        quitRequested = true;
+    }
+    if(InputManager::KeyPress(" ")) {
+        GameObject* zombie = new GameObject();
+    Zombie* zombieComponent = new Zombie(*zombie);
+    zombie->AddComponent(zombieComponent);
+    zombie->box.x = InputManager::GetMouseX();
+    zombie->box.y = InputManager::GetMouseY();
+    AddObject(zombie);
+
     }
 }
 

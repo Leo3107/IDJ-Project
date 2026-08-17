@@ -5,6 +5,7 @@
 #include "Game.h"
 #include "State.h"
 #include "Resources.h"
+#include "InputManager.h"
 
 #include <iostream>
 #include <cstdlib>
@@ -75,6 +76,7 @@ Game::~Game() {
 
 void Game::Run() {
     while (!state->QuitRequested()) {
+        InputManager::Update();
         state->Update(0);
 
         SDL_RenderClear(renderer);

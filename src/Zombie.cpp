@@ -3,6 +3,7 @@
 #include "SpriteRenderer.h"
 #include "Animator.h"
 #include "Animation.h"
+#include "InputManager.h"
 
 Zombie::Zombie(GameObject& associated) : Component(associated), deathSound("recursos/audio/Dead.wav") {
     hitpoints = 100;
@@ -37,8 +38,14 @@ void Zombie::Damage(int damage) {
 }
 
 void Zombie::Update(float dt) {
+
+    if(InputManager::MousePress(SDL_BUTTON_LEFT) && associated.box.Contains(Vec2(InputManager::GetMouseX(), InputManager::GetMouseY()))) {
+        Damage(50);
+    }
+
     (void)dt;
     Damage(1);
+    
 }
 
 void Zombie::Render() {
