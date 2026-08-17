@@ -17,10 +17,19 @@ State::~State() {
 }
 
 void State::LoadAssets() {
+    
     GameObject* bg = new GameObject();
     SpriteRenderer* bgRenderer = new SpriteRenderer(*bg, "recursos/img/Background.png");
     bg->AddComponent(bgRenderer);
     AddObject(bg);
+
+    GameObject* tileMapObject = new GameObject();
+    TileSet* tileSet = new TileSet(64, 64, "recursos/img/Tileset.png");
+    TileMap* tileMap = new TileMap(*tileMapObject, "recursos/map/map.txt", tileSet);
+    tileMapObject->AddComponent(tileMap);
+    tileMapObject->box.x = 0;
+    tileMapObject->box.y = 0;
+    AddObject(tileMapObject);
 
     GameObject* zombie = new GameObject();
     Zombie* zombieComponent = new Zombie(*zombie);
@@ -42,14 +51,6 @@ void State::LoadAssets() {
     zombie3->box.x = 300;
     zombie3->box.y = 300;
     AddObject(zombie3);
-
-    GameObject* tileMapObject = new GameObject();
-    TileSet* tileSet = new TileSet(64, 64, "recursos/img/Tileset.png");
-    TileMap* tileMap = new TileMap(*tileMapObject, "recursos/map/map.txt", tileSet);
-    tileMapObject->AddComponent(tileMap);
-    tileMapObject->box.x = 0;
-    tileMapObject->box.y = 0;
-    AddObject(tileMapObject);
 
     music.Open("recursos/audio/BGM.wav");
     music.Play();
