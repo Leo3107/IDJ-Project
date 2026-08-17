@@ -4,6 +4,7 @@
 
 #include "Sprite.h"
 #include "Game.h"
+#include "Resources.h"
 
 #include <iostream>
 #include <algorithm>
@@ -27,18 +28,18 @@ Sprite::Sprite(std::string file, int frameCountW, int frameCountH) {
 
 Sprite::~Sprite() {
     if (texture != nullptr) {
-        SDL_DestroyTexture(texture);
+        void Resources::ClearImages();
         texture = nullptr;
     }
 }
 
 void Sprite::Open(std::string file) {
     if (texture != nullptr) {
-        SDL_DestroyTexture(texture);
+        void Resources::ClearImages();
         texture = nullptr;
     }
 
-    texture = IMG_LoadTexture(Game::GetInstance().GetRenderer(), file.c_str());
+    Resources::ClearImages(std::string file);
     if (texture == nullptr) {
         std::cerr << "Erro ao carregar imagem \"" << file << "\": " << SDL_GetError() << std::endl;
         return;

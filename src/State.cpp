@@ -27,6 +27,20 @@ void State::LoadAssets() {
     zombie->box.y = 450;
     AddObject(zombie);
 
+    GameObject* zombie2 = new GameObject();
+    Zombie* zombieComponent = new Zombie(*zombie2);
+    zombie->AddComponent(zombieComponent);
+    zombie->box.x = 200;
+    zombie->box.y = 200;
+    AddObject(zombie2);
+
+    GameObject* zombie3 = new GameObject();
+    Zombie* zombieComponent = new Zombie(*zombie3);
+    zombie->AddComponent(zombieComponent);
+    zombie->box.x = 300;
+    zombie->box.y = 300;
+    AddObject(zombie3);
+
     GameObject* TileMapObject = new GameObject();
     TileSet* tileSet = new TileSet("recursos/img/tileset.png", 16, 16);
     TileMap* tileMap = new TileMap(*TileMapObject, "recursos/map/tileMap.txt", tileSet);

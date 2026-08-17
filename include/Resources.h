@@ -1,22 +1,28 @@
 #pragma once
 
+#include <string>
+#include <map>
+
+#define INCLUDE_SDL
+#include "SDL_include.h"
+
+// Forward declaration (mesmo padrao usado em Music.h): evita incluir o
+// SDL_mixer.h inteiro so por causa do tipo de retorno.
+typedef struct MIX_Audio MIX_Audio;
+
 class Resources {
 public:
+    static SDL_Texture* GetImage(std::string file);
+    static void ClearImages();
 
-    SDL_Texture* GetImage(std::string file);
-    void ClearImages();
+    static MIX_Audio* GetMusic(std::string file);
+    static void ClearMusics();
 
-    Mix_Music* GetMusic(std::string file);
-    void ClearMusics();
-
-    Mix_Chunk* GetSound(std::string file);
-    void ClearSounds();
+    static MIX_Audio* GetSound(std::string file);
+    static void ClearSounds();
 
 private:
-
-    std::map<std::string, SDL_Texture*> imageTable;
-    std::map<std::string, Mix_Music*> musicTable;
-    std::map<std::string, Mix_Chunk*> soundTable;
-
-
-}
+    static std::map<std::string, SDL_Texture*> imageTable;
+    static std::map<std::string, MIX_Audio*> musicTable;
+    static std::map<std::string, MIX_Audio*> soundTable;
+};
