@@ -23,6 +23,8 @@ public:
     void SetFrame(int frame);
     void SetFrameCount(int frameCountW, int frameCountH);
 
+    bool cameraFollower;
+
 private:
     SDL_Texture* texture;
     int width;

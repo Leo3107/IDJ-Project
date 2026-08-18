@@ -102,3 +102,13 @@ MIX_Mixer* Game::GetMixer() {
 State& Game::GetState() {
     return *state;
 }
+
+float Game::GetDeltaTime() {
+    return dt;
+}
+
+void Game::CalculateDeltaTime(){
+    int frameStart = SDL_GetTicks();
+    dt = (frameStart - this->frameStart) / 1000.0f;
+    this->frameStart = frameStart;
+}

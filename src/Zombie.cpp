@@ -5,7 +5,7 @@
 #include "Animation.h"
 #include "InputManager.h"
 
-Zombie::Zombie(GameObject& associated) : Component(associated), deathSound("recursos/audio/Dead.wav") {
+Zombie::Zombie(GameObject& associated) : Component(associated), deathSound("recursos/audio/Dead.wav") : Component(associated), hitSound("recursos/audio/Hit.wav") {
     hitpoints = 100;
 
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "recursos/img/Enemy.png", 3, 2);
@@ -25,6 +25,8 @@ void Zombie::Damage(int damage) {
     if (hitpoints <= 0) {
         return;
     }
+
+    hitSound.Play(1);
 
     hitpoints -= damage;
 

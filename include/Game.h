@@ -21,6 +21,7 @@ public:
     SDL_Renderer* GetRenderer();
     MIX_Mixer* GetMixer();
     State& GetState();
+    float GetDeltaTime();
 
     // Parametros so importam na primeira chamada (quando a instancia e
     // criada). Chamadas seguintes ignoram os argumentos e so retornam a
@@ -29,6 +30,7 @@ public:
 
 private:
     Game(std::string title, int width, int height);
+    void CalculateDeltaTime();
 
     static Game* instance;
 
@@ -36,4 +38,6 @@ private:
     SDL_Renderer* renderer;
     MIX_Mixer* mixer;
     State* state;
+    int frameStart;
+    float dt;
 };
