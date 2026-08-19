@@ -1,5 +1,7 @@
 #include "TileMap.h"
 #include "GameObject.h"
+#include "Game.h"
+#include "Camera.h"
 
 #include <fstream>
 #include <iostream>
@@ -51,13 +53,17 @@ void TileMap::Render() {
 }
 
 void TileMap::RenderLayer(int layer) {
+    float factor = (layer + 1.0f) / mapDepth;
+    Vec2 camPos = Game::GetInstance().GetCamera().pos;
+    Vec2 parallax = camPos * (1.0f - factor);
+
     for (int i = 0; i < mapWidth; i++) {
         for (int j = 0; j < mapHeight; j++) {
             int tileIndex = At(i, j, layer);
             if (tileIndex != -1) {
                 tileSet->RenderTile(tileIndex,
-                    associated.box.x + i * tileSet->GetTileWidth(),
-                    associated.box.y + j * tileSet->GetTileHeight());
+                    associated.box.x + i * tileSet->GetTileWidth() + parallax.x,
+                    associated.box.y + j * tileSet->GetTileHeight() + parallax.y);
             }
         }
     }
