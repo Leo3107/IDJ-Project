@@ -10,6 +10,8 @@ public:
     GameObject();
     ~GameObject();
 
+    void Start();
+
     void Update(float dt);
     void Render();
 
@@ -23,6 +25,7 @@ public:
     T* GetComponent();
 
     Rect box;
+    bool started;
 
 private:
     std::vector<Component*> components;

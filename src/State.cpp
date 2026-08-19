@@ -12,7 +12,16 @@
 
 State::State() {
     quitRequested = false;
+    started = false;
     LoadAssets();
+}
+
+State::Start(){
+    LoadAssets();
+    for (int i = 0; i < (int)objectArray.size(); i++) {
+        objectArray[i]->Start();
+    }
+    started = true; 
 }
 
 State::~State() {
@@ -80,5 +89,19 @@ bool State::QuitRequested() {
 }
 
 void State::AddObject(GameObject* go) {
-    objectArray.emplace_back(go);
+    std::shared_ptr<GameObject> sharedGo(go);
+    objectArray.emplace_back(sharedGo);
+    if(started == true){
+        sharedGo->Start();
+        return sharedGo;
+    }
+}
+
+State::GetObjectPtr(GameObject* go){
+    for (int i = 0; i < (int)objectArray.size(); i++) {
+        if(objectArray[i].get() == go){
+            return objectArray[i];
+        }
+    }
+    return std::weak_ptr<GameObject>();
 }

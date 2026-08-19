@@ -2,6 +2,14 @@
 
 GameObject::GameObject() {
     isDead = false;
+    started = false;
+}
+
+GameObject::Start() {
+    for (int i = 0; i < (int)components.size(); i++) {
+        components[i]->Start();
+    }
+    started = true;
 }
 
 GameObject::~GameObject() {

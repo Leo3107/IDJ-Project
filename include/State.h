@@ -11,15 +11,20 @@ public:
     State();
     ~State();
 
+    void Start();
     void LoadAssets();
     void Update(float dt);
     void Render();
     void AddObject(GameObject* go);
+    std::weak_ptr<GameObject> AddObjectPtr(GameObject* go);
+    std::weak_ptr<GameObject> GetObjectPtr(GameObject* go);
 
     bool QuitRequested();
 
 private:
     Music music;
     bool quitRequested;
-    std::vector<std::unique_ptr<GameObject>> objectArray;
+    bool started;
+
+    std::vector<std::shared_ptr<GameObject>> objectArray;
 };
