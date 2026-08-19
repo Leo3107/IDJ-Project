@@ -22,4 +22,5 @@ private:
     float frameTime;
     int currentFrame;
     float timeElapsed;
+    std::string current;
 };

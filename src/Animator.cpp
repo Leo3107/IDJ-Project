@@ -37,6 +37,10 @@ void Animator::Render() {
 
 void Animator::SetAnimation(std::string name) {
     auto it = animations.find(name);
+
+    if(name == current) {
+        return;
+    }
     if (it == animations.end()) {
         return;
     }
@@ -47,7 +51,7 @@ void Animator::SetAnimation(std::string name) {
     frameTime = anim.frameTime;
     currentFrame = frameStart;
     timeElapsed = 0;
-
+    current = name;
     SpriteRenderer* spriteRenderer = associated.GetComponent<SpriteRenderer>();
     if (spriteRenderer != nullptr) {
         spriteRenderer->SetFrame(currentFrame);

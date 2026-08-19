@@ -43,5 +43,56 @@ Characther::~Character() {
 }
 
 Character::Start(){
-    
+
+}
+
+Character::Update(float dt) {
+    speed = Vec2(0, 0);
+    InputManager& input = InputManager::GetInstance();
+
+    if (input.KeyPress(SDLK_w)) {
+        speed.y = -linearSpeed;
+    } else if (input.KeyPress(SDLK_s)) {
+        speed.y = linearSpeed;
+    }
+
+    if (input.KeyPress(SDLK_a)) {
+        speed.x = -linearSpeed;
+    } else if (input.KeyPress(SDLK_d)) {
+        speed.x = linearSpeed;
+    }
+
+    associated.box.x += speed.x * dt;
+    associated.box.y += speed.y * dt;
+
+    Vec2 mousePos = input.GetMousePos();
+    Vec2 objPos = associated.box.Center();
+    angle = atan2(mousePos.y - objPos.y, mousePos.x - objPos.x) * 180 / M_PI;
+    if(input.MousePress(LEFT_MOUSE_BUTTON)){
+        Shoot(mousePos);
+    }
+
+    if(speed.x != 0 || speed.y != 0){
+        Animator* animator = associated.GetComponent<Animator>();
+        if(animator != nullptr){
+            animator->SetAnimation("walking");
+        }
+    } else {
+        Animator* animator = associated.GetComponent<Animator>();
+        if(animator != nullptr){
+            animator->SetAnimation("idle");
+        }
+    }
+
+    if(hp <= 0){
+        Animator* animator = associated.GetComponent<Animator>();
+        if(animator != nullptr){
+            animator->SetAnimation("dead");
+        }
+        deathTimer.Restart();
+    }
+
+    if(hp <= 0 && deathTimer.Get() > 5.0f){
+        associated.RequestDelete();
+    }
 }
