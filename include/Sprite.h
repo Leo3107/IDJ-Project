@@ -14,6 +14,9 @@ public:
     void Open(std::string file);
     void SetClip(int x, int y, int w, int h);
     void Render(int x, int y, int w, int h);
+    void GetScale(float scale x, float scaley);
+
+    Vec2 GetScale();
 
     int GetWidth();
     int GetHeight();
@@ -22,6 +25,7 @@ public:
 
     void SetFrame(int frame);
     void SetFrameCount(int frameCountW, int frameCountH);
+    void SetFlip(SDL_RendererFlip flip);
 
     bool cameraFollower;
 
@@ -31,5 +35,7 @@ private:
     int height;
     int frameCountW;
     int frameCountH;
+    SDL_RendererFlip flip;
     SDL_Rect clipRect;
+    Vec2 scale;
 };

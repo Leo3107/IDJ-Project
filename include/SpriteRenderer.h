@@ -14,6 +14,8 @@ public:
     void SetFrameCount(int frameCountW, int frameCountH);
     void SetFrame(int frame);
     void SetCameraFollower(bool value);
+    void SetScale(float scaleX, float scaleY);
+    void Setframe(int frame, SDL_RendererFlip flip);
 
     void Update(float dt) override;
     void Render() override;
