@@ -2,10 +2,10 @@
 
 #include "Vec2.h"
 
-class Camera{
+class GameObject;
 
+class Camera {
 public:
-
     void Follow(GameObject* newFocus);
     void Unfollow();
     void Update(float dt);
@@ -14,6 +14,5 @@ public:
     Vec2 speed;
 
 private:
-    GameObject* focus;
-
-}
+    GameObject* focus = nullptr;
+};

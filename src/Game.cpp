@@ -58,6 +58,9 @@ Game::Game(std::string title, int width, int height) {
     }
 
     state = new State();
+
+    frameStart = (int)SDL_GetTicks();
+    dt = 0;
 }
 
 Game::~Game() {
@@ -76,8 +79,9 @@ Game::~Game() {
 
 void Game::Run() {
     while (!state->QuitRequested()) {
-        InputManager::Update();
-        state->Update(0);
+        CalculateDeltaTime();
+        InputManager::GetInstance().Update();
+        state->Update(dt);
 
         SDL_RenderClear(renderer);
         state->Render();
@@ -107,8 +111,12 @@ float Game::GetDeltaTime() {
     return dt;
 }
 
+Camera& Game::GetCamera() {
+    return camera;
+}
+
 void Game::CalculateDeltaTime(){
-    int frameStart = SDL_GetTicks();
-    dt = (frameStart - this->frameStart) / 1000.0f;
-    this->frameStart = frameStart;
+    int now = (int)SDL_GetTicks();
+    dt = (now - frameStart) / 1000.0f;
+    frameStart = now;
 }

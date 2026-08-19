@@ -7,6 +7,8 @@
 #include "TileSet.h"
 #include "TileMap.h"
 #include "InputManager.h"
+#include "Game.h"
+#include "Camera.h"
 
 State::State() {
     quitRequested = false;
@@ -18,9 +20,9 @@ State::~State() {
 }
 
 void State::LoadAssets() {
-
     GameObject* bg = new GameObject();
     SpriteRenderer* bgRenderer = new SpriteRenderer(*bg, "recursos/img/Background.png");
+    bgRenderer->SetCameraFollower(true);
     bg->AddComponent(bgRenderer);
     AddObject(bg);
 
@@ -37,11 +39,23 @@ void State::LoadAssets() {
 }
 
 void State::Update(float dt) {
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_EVENT_QUIT) {
-            quitRequested = true;
-        }
+    InputManager& input = InputManager::GetInstance();
+
+    if (input.QuitRequested() || input.KeyPress(ESCAPE_KEY)) {
+        quitRequested = true;
+    }
+
+    Game::GetInstance().GetCamera().Update(dt);
+
+    if (input.KeyPress(SDLK_SPACE)) {
+        Vec2 camPos = Game::GetInstance().GetCamera().pos;
+
+        GameObject* zombie = new GameObject();
+        Zombie* zombieComponent = new Zombie(*zombie);
+        zombie->AddComponent(zombieComponent);
+        zombie->box.x = input.GetMouseX() + camPos.x;
+        zombie->box.y = input.GetMouseY() + camPos.y;
+        AddObject(zombie);
     }
 
     for (int i = 0; i < (int)objectArray.size(); i++) {
@@ -52,18 +66,6 @@ void State::Update(float dt) {
         if (objectArray[i]->IsDead()) {
             objectArray.erase(objectArray.begin() + i);
         }
-    }
-    if (InputManager::KeyPress(SDLK_ESCAPE)) {
-        quitRequested = true;
-    }
-    if(InputManager::KeyPress(" ")) {
-        GameObject* zombie = new GameObject();
-    Zombie* zombieComponent = new Zombie(*zombie);
-    zombie->AddComponent(zombieComponent);
-    zombie->box.x = InputManager::GetMouseX();
-    zombie->box.y = InputManager::GetMouseY();
-    AddObject(zombie);
-
     }
 }
 

@@ -4,6 +4,7 @@
 #include "Sprite.h"
 #include "Resources.h"
 #include "Game.h"
+#include "Camera.h"
 
 #include <algorithm>
 
@@ -13,6 +14,7 @@ Sprite::Sprite() {
     height = 0;
     frameCountW = 1;
     frameCountH = 1;
+    cameraFollower = false;
 }
 
 Sprite::Sprite(std::string file, int frameCountW, int frameCountH) {
@@ -21,6 +23,7 @@ Sprite::Sprite(std::string file, int frameCountW, int frameCountH) {
     height = 0;
     this->frameCountW = frameCountW;
     this->frameCountH = frameCountH;
+    cameraFollower = false;
     Open(file);
 }
 
@@ -54,8 +57,17 @@ void Sprite::Render(int x, int y, int w, int h) {
         return;
     }
 
+    float dstX = (float)x;
+    float dstY = (float)y;
+
+    if (!cameraFollower) {
+        Vec2 camPos = Game::GetInstance().GetCamera().pos;
+        dstX -= camPos.x;
+        dstY -= camPos.y;
+    }
+
     SDL_FRect srcRect{ (float)clipRect.x, (float)clipRect.y, (float)clipRect.w, (float)clipRect.h };
-    SDL_FRect dstRect{ (float)x, (float)y, (float)w, (float)h };
+    SDL_FRect dstRect{ dstX, dstY, (float)w, (float)h };
 
     SDL_RenderTexture(Game::GetInstance().GetRenderer(), texture, &srcRect, &dstRect);
 }

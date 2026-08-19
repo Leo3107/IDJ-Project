@@ -5,6 +5,8 @@
 
 #include <string>
 
+#include "Camera.h"
+
 class State;
 
 // Forward declaration para nao precisar incluir SDL_mixer.h no header
@@ -22,6 +24,7 @@ public:
     MIX_Mixer* GetMixer();
     State& GetState();
     float GetDeltaTime();
+    Camera& GetCamera();
 
     // Parametros so importam na primeira chamada (quando a instancia e
     // criada). Chamadas seguintes ignoram os argumentos e so retornam a
@@ -38,6 +41,7 @@ private:
     SDL_Renderer* renderer;
     MIX_Mixer* mixer;
     State* state;
+    Camera camera;
     int frameStart;
     float dt;
 };

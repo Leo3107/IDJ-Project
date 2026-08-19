@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include "Sound.h"
+#include "Timer.h"
 
 class Zombie : public Component {
 public:
@@ -14,5 +15,9 @@ public:
 
 private:
     int hitpoints;
+    bool hit;
     Sound deathSound;
+    Sound hitSound;
+    Timer hitTimer;
+    Timer deathTimer;
 };

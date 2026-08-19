@@ -11,13 +11,11 @@ Animator::Animator(GameObject& associated) : Component(associated) {
 }
 
 void Animator::Update(float dt) {
-    (void)dt;
-
     if (frameTime == 0) {
         return;
     }
 
-    timeElapsed += 1;
+    timeElapsed += dt;
 
     if (timeElapsed > frameTime) {
         currentFrame++;
