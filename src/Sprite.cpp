@@ -5,6 +5,7 @@
 #include "Resources.h"
 #include "Game.h"
 #include "Camera.h"
+#include "Vec2.h"
 
 #include <algorithm>
 
@@ -15,6 +16,9 @@ Sprite::Sprite() {
     frameCountW = 1;
     frameCountH = 1;
     cameraFollower = false;
+    scale.y = 1;
+    scale.y = 2;
+    flip = SDL_FLIP_NONE;
 }
 
 Sprite::Sprite(std::string file, int frameCountW, int frameCountH) {

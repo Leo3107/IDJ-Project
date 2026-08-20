@@ -23,21 +23,6 @@ Character::Character(GameObject& associated, std::string sprite) : Component(ass
     animator->SetAnimation("idle");
 }
 
-Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character) : Component(associated), character(character), shotSound("recursos/audio/Range.wav"), reloadSound("recursos/audio/PumpAction.mp3") {
-    cooldownState = 0;
-    cdTimer.Restart();
-    angle = 0;
-
-    SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "recursos/img/Gun.png", 3, 2);
-    associated.AddComponent(spriteRenderer);
-
-    Animator* animator = new Animator(associated);
-    animator->AddAnimation("idle", Animation(0, 0, 0));
-    animator->AddAnimation("reloading", Animation(1, 5, 0.15f));
-    associated.AddComponent(animator);
-    animator->SetAnimation("idle");
-}
-
 Characther::~Character() {
 
 }
@@ -95,4 +80,8 @@ Character::Update(float dt) {
     if(hp <= 0 && deathTimer.Get() > 5.0f){
         associated.RequestDelete();
     }
+}
+
+void Character::Issue(Command task) {
+    taskQueue.push(task);
 }

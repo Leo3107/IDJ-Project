@@ -14,6 +14,16 @@ State::State() {
     quitRequested = false;
     started = false;
     LoadAssets();
+    GameObject* character = new GameObject();
+    Character* characterComponent = new Character(*character, "recursos/img/Character.png");
+    character->AddComponent(characterComponent);
+    character->box.x = 1280;
+    character->box.y = 1280;
+    Camera& camera = Game::GetInstance().GetCamera();
+    camera.follow(character);
+    AddObject(character);
+    PlayerController* playerController = new PlayerController(*character);
+    character->AddComponent(playerController);
 }
 
 State::Start(){
