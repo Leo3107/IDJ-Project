@@ -3,12 +3,20 @@
 #include "SpriteRenderer.h"
 #include "Animator.h"
 #include "Animation.h"
-#include "InputManager.h"
-#include "Character.h"
+#include "Bullet.h"
+#include "Game.h"
+#include "State.h"
 
-Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character) : Component(associated), character(character), shotSound("recursos/audio/Range.wav"), reloadSound("recursos/audio/PumpAction.mp3") {
+static const float RAD_TO_DEG = 57.29577951308232f;
+
+static const float STATE1_TIME = 0.2f;
+static const float STATE2_TIME = 0.75f;
+static const float STATE3_TIME = 0.2f;
+static const float GUN_OFFSET = 40.0f;
+
+Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character)
+    : Component(associated), shotSound("recursos/audio/Range.wav"), reloadSound("recursos/audio/PumpAction.mp3"), character(character) {
     cooldownState = 0;
-    cdTimer.Restart();
     angle = 0;
 
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "recursos/img/Gun.png", 3, 2);
@@ -22,30 +30,73 @@ Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character) : Componen
 }
 
 void Gun::Update(float dt) {
-    if(character.expired()) {
+    if (character.expired()) {
         associated.RequestDelete();
         return;
     }
 
+    GameObject* characterObject = character.lock().get();
+    Vec2 characterCenter = characterObject->box.Center();
+    Vec2 direction = Vec2(1, 0).Rotated(angle);
+    Vec2 muzzleOffset = direction * GUN_OFFSET;
 
+    associated.box.x = characterCenter.x - associated.box.w / 2 + muzzleOffset.x;
+    associated.box.y = characterCenter.y - associated.box.h / 2 + muzzleOffset.y;
+    associated.angleDeg = angle * RAD_TO_DEG;
 
+    SpriteRenderer* spriteRenderer = associated.GetComponent<SpriteRenderer>();
+    if (spriteRenderer != nullptr) {
+        spriteRenderer->SetFlip(direction.x < 0 ? SDL_FLIP_VERTICAL : SDL_FLIP_NONE);
+    }
+
+    cdTimer.Update(dt);
+
+    if (cooldownState == 1 && cdTimer.Get() > STATE1_TIME) {
+        cooldownState = 2;
+        cdTimer.Restart();
+        reloadSound.Play(1);
+
+        Animator* animator = associated.GetComponent<Animator>();
+        if (animator != nullptr) {
+            animator->SetAnimation("reloading");
+        }
+    } else if (cooldownState == 2 && cdTimer.Get() > STATE2_TIME) {
+        cooldownState = 3;
+        cdTimer.Restart();
+    } else if (cooldownState == 3 && cdTimer.Get() > STATE3_TIME) {
+        cooldownState = 0;
+        cdTimer.Restart();
+
+        Animator* animator = associated.GetComponent<Animator>();
+        if (animator != nullptr) {
+            animator->SetAnimation("idle");
+        }
+    }
 }
 
 void Gun::Render() {
-  
 }
 
 void Gun::Shoot(Vec2 target) {
-    if (cooldownState == 0) {
-        shotSound.Play(1);
-        cooldownState = 1;
-        cdTimer.Restart();
+    if (cooldownState != 0) {
+        return;
     }
-    GameObject* bullet = new GameObject();
-    Vec2 gunPos = associated.box.Center();
-    Vec2 direction = (target - gunPos).Normalize();
-    float angle = atan2(direction.y, direction.x);
-    bullet->box.x = gunPos.x;
-    bullet->box.y = gunPos.y;
-    bullet->AddComponent(new Bullet(*bullet, angle, 100, 500));
+
+    Vec2 gunCenter = associated.box.Center();
+    Vec2 direction = target - gunCenter;
+    angle = direction.Angle();
+    associated.angleDeg = angle * RAD_TO_DEG;
+
+    shotSound.Play(1);
+    cooldownState = 1;
+    cdTimer.Restart();
+
+    GameObject* bulletObject = new GameObject();
+    bulletObject->box.x = gunCenter.x;
+    bulletObject->box.y = gunCenter.y;
+
+    Bullet* bullet = new Bullet(*bulletObject, angle, 600, 25, 900);
+    bulletObject->AddComponent(bullet);
+
+    Game::GetInstance().GetState().AddObject(bulletObject);
 }

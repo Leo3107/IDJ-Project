@@ -5,7 +5,6 @@
 #include "Resources.h"
 #include "Game.h"
 #include "Camera.h"
-#include "Vec2.h"
 
 #include <algorithm>
 
@@ -16,8 +15,8 @@ Sprite::Sprite() {
     frameCountW = 1;
     frameCountH = 1;
     cameraFollower = false;
+    scale.x = 1;
     scale.y = 1;
-    scale.y = 2;
     flip = SDL_FLIP_NONE;
 }
 
@@ -28,11 +27,13 @@ Sprite::Sprite(std::string file, int frameCountW, int frameCountH) {
     this->frameCountW = frameCountW;
     this->frameCountH = frameCountH;
     cameraFollower = false;
+    scale.x = 1;
+    scale.y = 1;
+    flip = SDL_FLIP_NONE;
     Open(file);
 }
 
 Sprite::~Sprite() {
-    
 }
 
 void Sprite::Open(std::string file) {
@@ -56,7 +57,7 @@ void Sprite::SetClip(int x, int y, int w, int h) {
     clipRect.h = h;
 }
 
-void Sprite::Render(int x, int y, int w, int h) {
+void Sprite::Render(int x, int y, int w, int h, float angle) {
     if (texture == nullptr) {
         return;
     }
@@ -70,18 +71,21 @@ void Sprite::Render(int x, int y, int w, int h) {
         dstY -= camPos.y;
     }
 
+    // w/h chegam aqui ja ajustados pela escala: SpriteRenderer mantem a box
+    // do GameObject com base em Sprite::GetWidth()/GetHeight(), que ja
+    // multiplicam pela escala. Reaplicar scale aqui duplicaria o zoom.
     SDL_FRect srcRect{ (float)clipRect.x, (float)clipRect.y, (float)clipRect.w, (float)clipRect.h };
     SDL_FRect dstRect{ dstX, dstY, (float)w, (float)h };
 
-    SDL_RenderTexture(Game::GetInstance().GetRenderer(), texture, &srcRect, &dstRect);
+    SDL_RenderTextureRotated(Game::GetInstance().GetRenderer(), texture, &srcRect, &dstRect, angle, nullptr, flip);
 }
 
 int Sprite::GetWidth() {
-    return width / frameCountW;
+    return (int)((width / frameCountW) * scale.x);
 }
 
 int Sprite::GetHeight() {
-    return height / frameCountH;
+    return (int)((height / frameCountH) * scale.y);
 }
 
 bool Sprite::IsOpen() {
@@ -108,4 +112,21 @@ void Sprite::SetFrame(int frame) {
 void Sprite::SetFrameCount(int frameCountW, int frameCountH) {
     this->frameCountW = frameCountW;
     this->frameCountH = frameCountH;
+}
+
+void Sprite::SetScale(float scaleX, float scaleY) {
+    if (scaleX != 0) {
+        scale.x = scaleX;
+    }
+    if (scaleY != 0) {
+        scale.y = scaleY;
+    }
+}
+
+Vec2 Sprite::GetScale() {
+    return scale;
+}
+
+void Sprite::SetFlip(SDL_FlipMode newFlip) {
+    flip = newFlip;
 }

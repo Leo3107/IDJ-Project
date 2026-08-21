@@ -3,9 +3,10 @@
 GameObject::GameObject() {
     isDead = false;
     started = false;
+    angleDeg = 0;
 }
 
-GameObject::Start() {
+void GameObject::Start() {
     for (int i = 0; i < (int)components.size(); i++) {
         components[i]->Start();
     }
@@ -41,6 +42,9 @@ void GameObject::RequestDelete() {
 
 void GameObject::AddComponent(Component* cpt) {
     components.push_back(cpt);
+    if (started) {
+        cpt->Start();
+    }
 }
 
 void GameObject::RemoveComponent(Component* cpt) {

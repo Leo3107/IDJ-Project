@@ -26,6 +26,7 @@ public:
 
     Rect box;
     bool started;
+    double angleDeg;
 
 private:
     std::vector<Component*> components;

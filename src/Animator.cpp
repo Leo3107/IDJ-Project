@@ -8,6 +8,7 @@ Animator::Animator(GameObject& associated) : Component(associated) {
     frameTime = 0;
     currentFrame = 0;
     timeElapsed = 0;
+    currentFlip = SDL_FLIP_NONE;
 }
 
 void Animator::Update(float dt) {
@@ -27,7 +28,7 @@ void Animator::Update(float dt) {
 
         SpriteRenderer* spriteRenderer = associated.GetComponent<SpriteRenderer>();
         if (spriteRenderer != nullptr) {
-            spriteRenderer->SetFrame(currentFrame);
+            spriteRenderer->SetFrame(currentFrame, currentFlip);
         }
     }
 }
@@ -36,11 +37,11 @@ void Animator::Render() {
 }
 
 void Animator::SetAnimation(std::string name) {
-    auto it = animations.find(name);
-
-    if(name == current) {
+    if (name == current) {
         return;
     }
+
+    auto it = animations.find(name);
     if (it == animations.end()) {
         return;
     }
@@ -52,9 +53,11 @@ void Animator::SetAnimation(std::string name) {
     currentFrame = frameStart;
     timeElapsed = 0;
     current = name;
+    currentFlip = anim.flip;
+
     SpriteRenderer* spriteRenderer = associated.GetComponent<SpriteRenderer>();
     if (spriteRenderer != nullptr) {
-        spriteRenderer->SetFrame(currentFrame);
+        spriteRenderer->SetFrame(currentFrame, currentFlip);
     }
 }
 

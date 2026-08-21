@@ -12,10 +12,10 @@ public:
 
     void Open(std::string file);
     void SetFrameCount(int frameCountW, int frameCountH);
-    void SetFrame(int frame);
+    void SetFrame(int frame, SDL_FlipMode flip = SDL_FLIP_NONE);
+    void SetFlip(SDL_FlipMode flip);
     void SetCameraFollower(bool value);
     void SetScale(float scaleX, float scaleY);
-    void Setframe(int frame, SDL_RendererFlip flip);
 
     void Update(float dt) override;
     void Render() override;

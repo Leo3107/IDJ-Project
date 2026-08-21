@@ -1,31 +1,38 @@
 #pragma once
 
+#include <string>
+#include <queue>
+#include <memory>
+
 #include "Component.h"
-#include "Sound.h"
 #include "Vec2.h"
 #include "Timer.h"
 
 class Character : public Component {
 public:
-    Character(GameObject& associated, std::string sprite
-    virtual ~Character();
+    Character(GameObject& associated, std::string sprite);
+    ~Character();
 
-    virtual void Update(float dt);
-    virtual void Render();
-    virtual void Start();
+    void Start() override;
+    void Update(float dt) override;
+    void Render() override;
+
     class Command {
     public:
-        Command(CommandType type, float x, float y);
         enum CommandType {
             MOVE,
             SHOOT
         };
+
+        Command(CommandType type, float x, float y);
+
         CommandType type;
         Vec2 pos;
+    };
 
-    }
     void Issue(Command task);
-    Character* Player;
+
+    static Character* player;
 
 private:
     std::weak_ptr<GameObject> gun;
@@ -34,5 +41,4 @@ private:
     float linearSpeed;
     int hp;
     Timer deathTimer;
-
-}
+};

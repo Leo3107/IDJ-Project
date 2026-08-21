@@ -23,4 +23,5 @@ private:
     int currentFrame;
     float timeElapsed;
     std::string current;
+    SDL_FlipMode currentFlip;
 };

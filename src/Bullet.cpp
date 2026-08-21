@@ -1,27 +1,36 @@
 #include "Bullet.h"
 #include "GameObject.h"
-#include "Animation.h"
-#include "Animator.h"
+#include "SpriteRenderer.h"
 
-Bullet::Bullet(GameObject& associated, float angle, int speed, float maxDistance)
-    : Component(associated), speed(speed), damage(damage), maxDistance(maxDistance) {
-    SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "Recursos/img/Bullet.png");
+static const float RAD_TO_DEG = 57.29577951308232f;
+
+Bullet::Bullet(GameObject& associated, float angle, float speed, int damage, float maxDistance)
+    : Component(associated), damage(damage) {
+    this->speed = Vec2(1, 0).Rotated(angle) * speed;
+    distanceLeft = maxDistance;
+
+    associated.angleDeg = angle * RAD_TO_DEG;
+
+    SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "recursos/img/Bullet.png");
+    spriteRenderer->SetScale(0.5f, 0.5f);
     associated.AddComponent(spriteRenderer);
 }
 
 void Bullet::Update(float dt) {
-    float distance = speed * dt;
-    associated.box.x += distance * cos(angle);
-    associated.box.y += distance * sin(angle);
-    traveledDistance += distance;
+    Vec2 displacement = speed * dt;
+    associated.box.x += displacement.x;
+    associated.box.y += displacement.y;
 
-    if (traveledDistance >= maxDistance) {
+    distanceLeft -= displacement.Magnitude();
+
+    if (distanceLeft <= 0) {
         associated.RequestDelete();
     }
 }
 
-void Render();
+void Bullet::Render() {
+}
 
-int GetDamage(){
+int Bullet::GetDamage() {
     return damage;
 }

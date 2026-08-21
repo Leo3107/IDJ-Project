@@ -6,6 +6,8 @@
 #include "Zombie.h"
 #include "TileSet.h"
 #include "TileMap.h"
+#include "Character.h"
+#include "PlayerController.h"
 #include "InputManager.h"
 #include "Game.h"
 #include "Camera.h"
@@ -13,25 +15,25 @@
 State::State() {
     quitRequested = false;
     started = false;
+
     LoadAssets();
+
     GameObject* character = new GameObject();
-    Character* characterComponent = new Character(*character, "recursos/img/Character.png");
+    Character* characterComponent = new Character(*character, "recursos/img/Player.png");
     character->AddComponent(characterComponent);
     character->box.x = 1280;
     character->box.y = 1280;
-    Camera& camera = Game::GetInstance().GetCamera();
-    camera.follow(character);
+    character->AddComponent(new PlayerController(*character));
     AddObject(character);
-    PlayerController* playerController = new PlayerController(*character);
-    character->AddComponent(playerController);
+
+    Game::GetInstance().GetCamera().Follow(character);
 }
 
-State::Start(){
-    LoadAssets();
+void State::Start() {
     for (int i = 0; i < (int)objectArray.size(); i++) {
         objectArray[i]->Start();
     }
-    started = true; 
+    started = true;
 }
 
 State::~State() {
@@ -98,19 +100,21 @@ bool State::QuitRequested() {
     return quitRequested;
 }
 
-void State::AddObject(GameObject* go) {
+std::weak_ptr<GameObject> State::AddObject(GameObject* go) {
     std::shared_ptr<GameObject> sharedGo(go);
-    objectArray.emplace_back(sharedGo);
-    if(started == true){
+    objectArray.push_back(sharedGo);
+
+    if (started) {
         sharedGo->Start();
-        return sharedGo;
     }
+
+    return std::weak_ptr<GameObject>(sharedGo);
 }
 
-State::GetObjectPtr(GameObject* go){
+std::weak_ptr<GameObject> State::GetObjectPtr(GameObject* go) {
     for (int i = 0; i < (int)objectArray.size(); i++) {
-        if(objectArray[i].get() == go){
-            return objectArray[i];
+        if (objectArray[i].get() == go) {
+            return std::weak_ptr<GameObject>(objectArray[i]);
         }
     }
     return std::weak_ptr<GameObject>();
