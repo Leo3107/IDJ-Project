@@ -61,3 +61,4 @@ Vec2 Vec2::Rotated(float angle) const {
     float sinA = std::sin(angle);
     return Vec2(x * cosA - y * sinA, y * cosA + x * sinA);
 }
+
