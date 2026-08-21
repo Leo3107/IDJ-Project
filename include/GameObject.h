@@ -27,6 +27,9 @@ public:
     Rect box;
     bool started;
     double angleDeg;
+    // Se false, o objeto sempre renderiza antes (atras) dos demais e fica de
+    // fora do Y-sorting (usado pelo fundo e pelo tilemap, que nao sao "atores").
+    bool ySort;
 
 private:
     std::vector<Component*> components;

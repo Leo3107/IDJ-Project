@@ -4,6 +4,7 @@ GameObject::GameObject() {
     isDead = false;
     started = false;
     angleDeg = 0;
+    ySort = true;
 }
 
 void GameObject::Start() {

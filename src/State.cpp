@@ -12,6 +12,8 @@
 #include "Game.h"
 #include "Camera.h"
 
+#include <algorithm>
+
 State::State() {
     quitRequested = false;
     started = false;
@@ -45,6 +47,7 @@ void State::LoadAssets() {
     SpriteRenderer* bgRenderer = new SpriteRenderer(*bg, "recursos/img/Background.png");
     bgRenderer->SetCameraFollower(true);
     bg->AddComponent(bgRenderer);
+    bg->ySort = false;
     AddObject(bg);
 
     GameObject* tileMapObject = new GameObject();
@@ -53,6 +56,7 @@ void State::LoadAssets() {
     tileMapObject->AddComponent(tileMap);
     tileMapObject->box.x = 0;
     tileMapObject->box.y = 0;
+    tileMapObject->ySort = false;
     AddObject(tileMapObject);
 
     music.Open("recursos/audio/BGM.wav");
@@ -91,8 +95,27 @@ void State::Update(float dt) {
 }
 
 void State::Render() {
+    std::vector<GameObject*> sorted;
+
     for (int i = 0; i < (int)objectArray.size(); i++) {
-        objectArray[i]->Render();
+        GameObject* go = objectArray[i].get();
+
+        if (go->ySort) {
+            sorted.push_back(go);
+        } else {
+            go->Render();
+        }
+    }
+
+    // Y/Z sorting: quem tem a base (box.y + box.h) mais embaixo na tela e
+    // desenhado por ultimo, ficando por cima. Da a impressao de profundidade
+    // (personagem atras/na frente de zumbis dependendo da posicao).
+    std::sort(sorted.begin(), sorted.end(), [](GameObject* a, GameObject* b) {
+        return (a->box.y + a->box.h) < (b->box.y + b->box.h);
+    });
+
+    for (int i = 0; i < (int)sorted.size(); i++) {
+        sorted[i]->Render();
     }
 }
 
