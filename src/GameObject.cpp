@@ -56,3 +56,9 @@ void GameObject::RemoveComponent(Component* cpt) {
         }
     }
 }
+
+void GameObject::NotifyCollision(GamaObject& other){
+    for (int i = 0; i < (int)components.size(); i++) {
+        components[i]->NotifyCollision(other);
+    }
+}

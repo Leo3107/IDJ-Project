@@ -11,6 +11,7 @@
 #include "InputManager.h"
 #include "Game.h"
 #include "Camera.h"
+#include "Collider.h"
 
 #include <algorithm>
 
@@ -90,6 +91,15 @@ void State::Update(float dt) {
     for (int i = (int)objectArray.size() - 1; i >= 0; i--) {
         if (objectArray[i]->IsDead()) {
             objectArray.erase(objectArray.begin() + i);
+        }
+    }
+
+     for (int i = 0; i < (int)objectArray.size(); i++) {
+        for(int j = 0; j < (int)objectArray[i]->GetComponents().size(); j++) {
+            if(objectArray[i]->GetComponents()->GetCollider() && objectArray[i]->GetComponents()->GetCollider() == objectArray[j]->GetComponents()->GetCollider() && j != i) {
+                objectArray[i]->GetComponents()->GetCollider()->NotifyCollision(*objectArray[j]);
+                objectArray[j]->GetComponents()->GetCollider()->NotifyCollision(*objectArray[i]);
+            }
         }
     }
 }

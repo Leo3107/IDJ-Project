@@ -14,6 +14,9 @@ Bullet::Bullet(GameObject& associated, float angle, float speed, int damage, flo
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "recursos/img/Bullet.png");
     spriteRenderer->SetScale(0.5f, 0.5f);
     associated.AddComponent(spriteRenderer);
+
+    Collider* collider = new Collider(associated, Vec2(0.5f, 0.5f), Vec2(0, 0));
+    associated.AddComponent(collider);
 }
 
 void Bullet::Update(float dt) {

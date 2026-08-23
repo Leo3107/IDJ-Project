@@ -12,6 +12,7 @@ public:
 
     void Update(float dt) override;
     void Render() override;
+    void NotifyCollision(GamaObject& other) override;
 
 private:
     int hitpoints;
