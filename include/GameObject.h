@@ -20,7 +20,7 @@ public:
 
     void AddComponent(Component* cpt);
     void RemoveComponent(Component* cpt);
-    void NotifyCollision(GamaObject& other);
+    void NotifyCollision(GameObject& other);
 
     template <class T>
     T* GetComponent();

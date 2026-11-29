@@ -3,16 +3,25 @@
 #include "SpriteRenderer.h"
 #include "Animator.h"
 #include "Animation.h"
+#include "Collider.h"
+#include "Bullet.h"
+#include "Zombie.h"
 #include "Gun.h"
 #include "Game.h"
 #include "State.h"
+#include "Camera.h"
+
+static const int CONTACT_DAMAGE = 10;
+static const float CONTACT_COOLDOWN = 1.0f;
 
 Character* Character::player = nullptr;
 
-Character::Character(GameObject& associated, std::string sprite) : Component(associated) {
+Character::Character(GameObject& associated, std::string sprite)
+    : Component(associated), hitSound("recursos/audio/Hit1.wav"), deathSound("recursos/audio/Dead.wav") {
     speed = Vec2(0, 0);
     linearSpeed = 200;
     hp = 100;
+    contactCooldown = false;
 
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, sprite, 3, 4);
     associated.AddComponent(spriteRenderer);
@@ -23,13 +32,6 @@ Character::Character(GameObject& associated, std::string sprite) : Component(ass
     animator->AddAnimation("dead", Animation(10, 11, 0.15f));
     associated.AddComponent(animator);
     animator->SetAnimation("idle");
-
-    if (player == nullptr) {
-        player = this;
-    }
-
-    Collider* collider = new Collider(associated, Vec2(0.5f, 0.5f), Vec2(0, 0));
-    associated.AddComponent(collider);
 }
 
 Character::~Character() {
@@ -39,6 +41,9 @@ Character::~Character() {
 }
 
 void Character::Start() {
+    // Criado no Start para atualizar depois dos componentes que movem o objeto.
+    associated.AddComponent(new Collider(associated, Vec2(0.5f, 0.7f)));
+
     GameObject* gunObject = new GameObject();
     std::weak_ptr<GameObject> characterPtr = Game::GetInstance().GetState().GetObjectPtr(&associated);
 
@@ -54,9 +59,9 @@ void Character::Update(float dt) {
     while (!taskQueue.empty()) {
         Command task = taskQueue.front();
 
-        if (task.type == Command::MOVE) {
+        if (IsAlive() && task.type == Command::MOVE) {
             speed = task.pos.Normalized() * linearSpeed;
-        } else if (task.type == Command::SHOOT) {
+        } else if (IsAlive() && task.type == Command::SHOOT) {
             if (!gun.expired()) {
                 Gun* gunComponent = gun.lock()->GetComponent<Gun>();
                 if (gunComponent != nullptr) {
@@ -71,12 +76,17 @@ void Character::Update(float dt) {
     associated.box.x += speed.x * dt;
     associated.box.y += speed.y * dt;
 
+    if (contactCooldown) {
+        contactTimer.Update(dt);
+        if (contactTimer.Get() > CONTACT_COOLDOWN) {
+            contactCooldown = false;
+        }
+    }
+
     Animator* animator = associated.GetComponent<Animator>();
     SpriteRenderer* spriteRenderer = associated.GetComponent<SpriteRenderer>();
 
-    if (hp > 0) {
-        deathTimer.Restart();
-
+    if (IsAlive()) {
         if (animator != nullptr) {
             animator->SetAnimation((speed.x != 0 || speed.y != 0) ? "walking" : "idle");
         }
@@ -85,10 +95,6 @@ void Character::Update(float dt) {
             spriteRenderer->SetFlip(speed.x < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
         }
     } else {
-        if (animator != nullptr) {
-            animator->SetAnimation("dead");
-        }
-
         deathTimer.Update(dt);
         if (deathTimer.Get() > 5.0f) {
             associated.RequestDelete();
@@ -99,8 +105,66 @@ void Character::Update(float dt) {
 void Character::Render() {
 }
 
+void Character::NotifyCollision(GameObject& other) {
+    if (!IsAlive()) {
+        return;
+    }
+
+    Bullet* bullet = other.GetComponent<Bullet>();
+
+    if (bullet != nullptr) {
+        if (bullet->targetsPlayer == (this == player)) {
+            TakeDamage(bullet->GetDamage());
+        }
+    } else if (!contactCooldown && other.GetComponent<Zombie>() != nullptr) {
+        contactCooldown = true;
+        contactTimer.Restart();
+        TakeDamage(CONTACT_DAMAGE);
+    }
+}
+
+void Character::TakeDamage(int damage) {
+    hp -= damage;
+
+    if (IsAlive()) {
+        hitSound.Play(1);
+        return;
+    }
+
+    deathSound.Play(1);
+    deathTimer.Restart();
+
+    Animator* animator = associated.GetComponent<Animator>();
+    if (animator != nullptr) {
+        animator->SetAnimation("dead");
+    }
+
+    // A camera nao pode continuar seguindo um objeto que sera deletado.
+    if (this == player) {
+        Game::GetInstance().GetCamera().Unfollow();
+    }
+
+    if (!gun.expired()) {
+        gun.lock()->RequestDelete();
+    }
+
+    Collider* collider = associated.GetComponent<Collider>();
+    if (collider != nullptr) {
+        associated.RemoveComponent(collider);
+        delete collider;
+    }
+}
+
 void Character::Issue(Command task) {
     taskQueue.push(task);
+}
+
+bool Character::IsAlive() {
+    return hp > 0;
+}
+
+Vec2 Character::GetCenter() {
+    return associated.box.Center();
 }
 
 Character::Command::Command(CommandType type, float x, float y) {

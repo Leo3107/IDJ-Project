@@ -9,6 +9,7 @@
 
 #include <iostream>
 #include <cstdlib>
+#include <ctime>
 //SDL3 changes
 Game* Game::instance = nullptr;
 
@@ -25,6 +26,7 @@ Game::Game(std::string title, int width, int height) {
         exit(1);
     }
     instance = this;
+    srand((unsigned)time(NULL));
 
     // SDL3 mudou coisas do SDL versão 2 que era usado, pode ser feito assim agora
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {

@@ -10,7 +10,7 @@ public:
     virtual void Update(float dt) = 0;
     virtual void Render() = 0;
     virtual void Start();
-    virtual void NotifyCollision(GamaObject& other);
+    virtual void NotifyCollision(GameObject& other);
 
 protected:
     GameObject& associated;

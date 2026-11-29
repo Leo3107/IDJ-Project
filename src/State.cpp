@@ -3,7 +3,8 @@
 
 #include "State.h"
 #include "SpriteRenderer.h"
-#include "Zombie.h"
+#include "WaveSpawner.h"
+#include "Collision.h"
 #include "TileSet.h"
 #include "TileMap.h"
 #include "Character.h"
@@ -14,6 +15,8 @@
 #include "Collider.h"
 
 #include <algorithm>
+
+static const float DEG_TO_RAD = 0.017453292519943295f;
 
 State::State() {
     quitRequested = false;
@@ -28,8 +31,13 @@ State::State() {
     character->box.y = 1280;
     character->AddComponent(new PlayerController(*character));
     AddObject(character);
+    Character::player = characterComponent;
 
     Game::GetInstance().GetCamera().Follow(character);
+
+    GameObject* waveSpawner = new GameObject();
+    waveSpawner->AddComponent(new WaveSpawner(*waveSpawner));
+    AddObject(waveSpawner);
 }
 
 void State::Start() {
@@ -73,33 +81,34 @@ void State::Update(float dt) {
 
     Game::GetInstance().GetCamera().Update(dt);
 
-    if (input.KeyPress(SDLK_SPACE)) {
-        Vec2 camPos = Game::GetInstance().GetCamera().pos;
-
-        GameObject* zombie = new GameObject();
-        Zombie* zombieComponent = new Zombie(*zombie);
-        zombie->AddComponent(zombieComponent);
-        zombie->box.x = input.GetMouseX() + camPos.x;
-        zombie->box.y = input.GetMouseY() + camPos.y;
-        AddObject(zombie);
-    }
-
     for (int i = 0; i < (int)objectArray.size(); i++) {
         objectArray[i]->Update(dt);
+    }
+
+    // j comeca em i + 1 para testar cada par uma unica vez. Os colisores sao
+    // buscados a cada par porque uma notificacao pode remover um deles.
+    for (int i = 0; i < (int)objectArray.size(); i++) {
+        for (int j = i + 1; j < (int)objectArray.size(); j++) {
+            GameObject& a = *objectArray[i];
+            GameObject& b = *objectArray[j];
+            Collider* colliderA = a.GetComponent<Collider>();
+            Collider* colliderB = b.GetComponent<Collider>();
+
+            if (a.IsDead() || b.IsDead() || colliderA == nullptr || colliderB == nullptr) {
+                continue;
+            }
+
+            if (Collision::IsColliding(colliderA->box, colliderB->box,
+                    (float)a.angleDeg * DEG_TO_RAD, (float)b.angleDeg * DEG_TO_RAD)) {
+                a.NotifyCollision(b);
+                b.NotifyCollision(a);
+            }
+        }
     }
 
     for (int i = (int)objectArray.size() - 1; i >= 0; i--) {
         if (objectArray[i]->IsDead()) {
             objectArray.erase(objectArray.begin() + i);
-        }
-    }
-
-     for (int i = 0; i < (int)objectArray.size(); i++) {
-        for(int j = 0; j < (int)objectArray[i]->GetComponents().size(); j++) {
-            if(objectArray[i]->GetComponents()->GetCollider() && objectArray[i]->GetComponents()->GetCollider() == objectArray[j]->GetComponents()->GetCollider() && j != i) {
-                objectArray[i]->GetComponents()->GetCollider()->NotifyCollision(*objectArray[j]);
-                objectArray[j]->GetComponents()->GetCollider()->NotifyCollision(*objectArray[i]);
-            }
         }
     }
 }

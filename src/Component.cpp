@@ -9,4 +9,6 @@ Component::~Component() {
 void Component::Start() {
 }
 
-virtual void NotifyCollision(GamaObject& other);
+void Component::NotifyCollision(GameObject& other) {
+    (void)other;
+}

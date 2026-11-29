@@ -4,6 +4,7 @@
 #include "Animator.h"
 #include "Animation.h"
 #include "Bullet.h"
+#include "Character.h"
 #include "Game.h"
 #include "State.h"
 
@@ -78,7 +79,7 @@ void Gun::Render() {
 }
 
 void Gun::Shoot(Vec2 target) {
-    if (cooldownState != 0) {
+    if (cooldownState != 0 || character.expired()) {
         return;
     }
 
@@ -91,12 +92,16 @@ void Gun::Shoot(Vec2 target) {
     cooldownState = 1;
     cdTimer.Restart();
 
-    GameObject* bulletObject = new GameObject();
-    bulletObject->box.x = gunCenter.x;
-    bulletObject->box.y = gunCenter.y;
+    // Tiros de NPCs miram o jogador; tiros do jogador miram todos os outros.
+    GameObject* owner = character.lock().get();
+    bool targetsPlayer = owner == nullptr || owner->GetComponent<Character>() != Character::player;
 
-    Bullet* bullet = new Bullet(*bulletObject, angle, 600, 25, 900);
+    GameObject* bulletObject = new GameObject();
+
+    Bullet* bullet = new Bullet(*bulletObject, angle, 600, 25, 900, targetsPlayer);
     bulletObject->AddComponent(bullet);
+    bulletObject->box.x = gunCenter.x - bulletObject->box.w / 2;
+    bulletObject->box.y = gunCenter.y - bulletObject->box.h / 2;
 
     Game::GetInstance().GetState().AddObject(bulletObject);
 }
