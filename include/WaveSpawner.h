@@ -19,8 +19,7 @@ private:
     void SpawnZombie();
     void SpawnNPC();
 
-    int zombieCounter;
     std::vector<Wave> waves;
-    Timer zombieCooldownTimer;
+    Timer waitTimer;
     int currentWave;
 };

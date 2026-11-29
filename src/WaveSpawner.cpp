@@ -12,14 +12,37 @@
 static const float DEG_TO_RAD = 0.017453292519943295f;
 // Maior que metade da diagonal da janela 1200x900 (750), entao nasce fora da tela.
 static const float SPAWN_DISTANCE = 850.0f;
-static const int ZOMBIES_PER_NPC = 3;
 
 WaveSpawner::WaveSpawner(GameObject& associated) : Component(associated) {
-    waves.push_back(Wave(3, 2.0f));
-    waves.push_back(Wave(6, 1.5f));
-    waves.push_back(Wave(10, 1.0f));
+    // 1: aquecimento, um zumbi por vez.
+    waves.push_back(Wave()
+        .Wait(2).Zombies(1)
+        .Wait(3).Zombies(1)
+        .Wait(3).Zombies(1)
+        .Wait(2).Zombies(2));
 
-    zombieCounter = 0;
+    // 2: ritmo maior, duplas e o primeiro NPC.
+    waves.push_back(Wave()
+        .Wait(3).Zombies(1)
+        .Wait(2.5f).Zombies(2)
+        .Wait(2.5f).Zombies(2)
+        .Wait(3).NPCs(1)
+        .Wait(2).Zombies(2));
+
+    // 3: grupos com NPCs misturados.
+    waves.push_back(Wave()
+        .Wait(3).Zombies(3)
+        .Wait(3).NPCs(1)
+        .Wait(2).Zombies(3)
+        .Wait(4).NPCs(1).Zombies(4));
+
+    // 4: final, investidas grandes com pausas cada vez menores.
+    waves.push_back(Wave()
+        .Wait(3).Zombies(4)
+        .Wait(4).Zombies(4).NPCs(1)
+        .Wait(4).Zombies(5)
+        .Wait(3).NPCs(2).Zombies(7));
+
     currentWave = 0;
 }
 
@@ -28,24 +51,31 @@ void WaveSpawner::Update(float dt) {
         return;
     }
 
-    zombieCooldownTimer.Update(dt);
-    const Wave& wave = waves[currentWave];
+    waitTimer.Update(dt);
+    std::queue<Wave::Command>& commands = waves[currentWave].commands;
 
-    if (zombieCounter < wave.zombies) {
-        if (zombieCooldownTimer.Get() > wave.cooldown) {
-            SpawnZombie();
-            zombieCounter++;
+    // Executa em sequencia ate a fila esvaziar ou uma espera ainda nao ter acabado,
+    // entao comandos de criacao seguidos acontecem todos no mesmo quadro.
+    while (!commands.empty()) {
+        Wave::Command command = commands.front();
 
-            if (zombieCounter % ZOMBIES_PER_NPC == 0) {
-                SpawnNPC();
+        if (command.type == Wave::Command::WAIT) {
+            if (waitTimer.Get() < command.seconds) {
+                return;
             }
-
-            zombieCooldownTimer.Restart();
+            waitTimer.Restart();
+        } else if (command.type == Wave::Command::SPAWN_ZOMBIE) {
+            SpawnZombie();
+        } else {
+            SpawnNPC();
         }
-    } else if (Zombie::GetCount() == 0 && AIController::GetCount() == 0) {
+
+        commands.pop();
+    }
+
+    if (Zombie::GetCount() == 0 && AIController::GetCount() == 0) {
         currentWave++;
-        zombieCounter = 0;
-        zombieCooldownTimer.Restart();
+        waitTimer.Restart();
 
         if (currentWave >= (int)waves.size()) {
             associated.RequestDelete();

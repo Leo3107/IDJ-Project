@@ -15,6 +15,11 @@ static const float STATE2_TIME = 0.75f;
 static const float STATE3_TIME = 0.2f;
 static const float GUN_OFFSET = 40.0f;
 
+static const int PELLET_COUNT = 3;
+static const float PELLET_SPREAD = 0.12f;
+// Menor que o de uma bala unica, ja que de perto os tres projeteis acertam.
+static const int PELLET_DAMAGE = 12;
+
 Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character)
     : Component(associated), shotSound("recursos/audio/Range.wav"), reloadSound("recursos/audio/PumpAction.mp3"), character(character) {
     cooldownState = 0;
@@ -96,12 +101,17 @@ void Gun::Shoot(Vec2 target) {
     GameObject* owner = character.lock().get();
     bool targetsPlayer = owner == nullptr || owner->GetComponent<Character>() != Character::player;
 
-    GameObject* bulletObject = new GameObject();
+    // Shotgun: o projetil central vai na mira e os demais abrem em leque.
+    for (int i = 0; i < PELLET_COUNT; i++) {
+        float pelletAngle = angle + (i - PELLET_COUNT / 2) * PELLET_SPREAD;
 
-    Bullet* bullet = new Bullet(*bulletObject, angle, 600, 25, 900, targetsPlayer);
-    bulletObject->AddComponent(bullet);
-    bulletObject->box.x = gunCenter.x - bulletObject->box.w / 2;
-    bulletObject->box.y = gunCenter.y - bulletObject->box.h / 2;
+        GameObject* bulletObject = new GameObject();
 
-    Game::GetInstance().GetState().AddObject(bulletObject);
+        Bullet* bullet = new Bullet(*bulletObject, pelletAngle, 600, PELLET_DAMAGE, 900, targetsPlayer);
+        bulletObject->AddComponent(bullet);
+        bulletObject->box.x = gunCenter.x - bulletObject->box.w / 2;
+        bulletObject->box.y = gunCenter.y - bulletObject->box.h / 2;
+
+        Game::GetInstance().GetState().AddObject(bulletObject);
+    }
 }
