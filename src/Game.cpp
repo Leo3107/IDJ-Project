@@ -125,6 +125,15 @@ void Game::Run() {
         // A ordem importa: primeiro desempilha, depois empilha o novo estado.
         if (stateStack.top()->PopRequested()) {
             stateStack.pop();
+
+            // O estado que saiu soltou suas copias dos recursos: libera os que
+            // ninguem mais usa. Os do estado que sera empilhado ainda nao foram
+            // pedidos, e os do estado que continua na pilha seguem referenciados.
+            Resources::ClearImages();
+            Resources::ClearMusics();
+            Resources::ClearSounds();
+            Resources::ClearFonts();
+
             if (!stateStack.empty()) {
                 stateStack.top()->Resume();
             }

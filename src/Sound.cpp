@@ -39,7 +39,7 @@ void Sound::Open(std::string file) {
         }
     }
 
-    MIX_SetTrackAudio(track, chunk);
+    MIX_SetTrackAudio(track, chunk.get());
 }
 
 void Sound::Play(int times) {

@@ -3,6 +3,7 @@
 #define INCLUDE_SDL
 #include "SDL_include.h"
 
+#include <memory>
 #include <string>
 
 #include "Component.h"
@@ -36,7 +37,7 @@ public:
 private:
     void RemakeTexture();
 
-    TTF_Font* font;
+    std::shared_ptr<TTF_Font> font;
     SDL_Texture* texture;
 
     std::string text;

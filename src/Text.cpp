@@ -89,12 +89,12 @@ void Text::RemakeTexture() {
     // No SDL3_ttf o terceiro argumento e o tamanho do texto (0 = terminado em '\0').
     SDL_Surface* surface = nullptr;
     if (style == SOLID) {
-        surface = TTF_RenderText_Solid(font, text.c_str(), 0, color);
+        surface = TTF_RenderText_Solid(font.get(),text.c_str(), 0, color);
     } else if (style == SHADED) {
         SDL_Color black = { 0, 0, 0, 255 };
-        surface = TTF_RenderText_Shaded(font, text.c_str(), 0, color, black);
+        surface = TTF_RenderText_Shaded(font.get(),text.c_str(), 0, color, black);
     } else {
-        surface = TTF_RenderText_Blended(font, text.c_str(), 0, color);
+        surface = TTF_RenderText_Blended(font.get(),text.c_str(), 0, color);
     }
 
     if (surface == nullptr) {

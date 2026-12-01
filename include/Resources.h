@@ -1,7 +1,8 @@
 #pragma once
 
 #include <string>
-#include <map>
+#include <memory>
+#include <unordered_map>
 
 #define INCLUDE_SDL
 #include "SDL_include.h"
@@ -13,21 +14,21 @@ typedef struct TTF_Font TTF_Font;
 
 class Resources {
 public:
-    static SDL_Texture* GetImage(std::string file);
+    static std::shared_ptr<SDL_Texture> GetImage(std::string file);
     static void ClearImages();
 
-    static MIX_Audio* GetMusic(std::string file);
+    static std::shared_ptr<MIX_Audio> GetMusic(std::string file);
     static void ClearMusics();
 
-    static MIX_Audio* GetSound(std::string file);
+    static std::shared_ptr<MIX_Audio> GetSound(std::string file);
     static void ClearSounds();
 
-    static TTF_Font* GetFont(std::string fontFile, int fontSize);
+    static std::shared_ptr<TTF_Font> GetFont(std::string fontFile, int fontSize);
     static void ClearFonts();
 
 private:
-    static std::map<std::string, SDL_Texture*> imageTable;
-    static std::map<std::string, MIX_Audio*> musicTable;
-    static std::map<std::string, MIX_Audio*> soundTable;
-    static std::map<std::string, TTF_Font*> fontTable;
+    static std::unordered_map<std::string, std::shared_ptr<SDL_Texture>> imageTable;
+    static std::unordered_map<std::string, std::shared_ptr<MIX_Audio>> musicTable;
+    static std::unordered_map<std::string, std::shared_ptr<MIX_Audio>> soundTable;
+    static std::unordered_map<std::string, std::shared_ptr<TTF_Font>> fontTable;
 };

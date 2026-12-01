@@ -3,6 +3,7 @@
 #define INCLUDE_SDL
 #include "SDL_include.h"
 
+#include <memory>
 #include <string>
 
 #include "Vec2.h"
@@ -32,7 +33,7 @@ public:
     bool cameraFollower;
 
 private:
-    SDL_Texture* texture;
+    std::shared_ptr<SDL_Texture> texture;
     int width;
     int height;
     int frameCountW;

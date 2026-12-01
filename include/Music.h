@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <string>
 
 // Forward declarations para nao precisar incluir SDL_mixer.h no header
@@ -20,7 +21,7 @@ public:
     bool IsOpen();
 
 private:
-    MIX_Audio* music;
+    std::shared_ptr<MIX_Audio> music;
 
     MIX_Track* track;
 };

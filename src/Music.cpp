@@ -20,8 +20,8 @@ Music::Music(std::string file) {
 Music::~Music() {
     Stop(0);
 
-    // O MIX_Audio* agora e compartilhado e gerenciado pelo Resources (que o
-    // desaloca em ClearMusics). So a track e propria dessa instancia.
+    // O MIX_Audio e compartilhado: o Resources so o desaloca (em ClearMusics)
+    // depois que nenhuma Music o referencia. So a track e propria dessa instancia.
     if (track != nullptr) {
         MIX_DestroyTrack(track);
         track = nullptr;
@@ -43,7 +43,7 @@ void Music::Open(std::string file) {
         }
     }
 
-    MIX_SetTrackAudio(track, music);
+    MIX_SetTrackAudio(track, music.get());
 }
 
 void Music::Play(int times) {

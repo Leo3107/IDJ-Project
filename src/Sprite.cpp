@@ -43,7 +43,7 @@ void Sprite::Open(std::string file) {
     }
 
     float texW, texH;
-    SDL_GetTextureSize(texture, &texW, &texH);
+    SDL_GetTextureSize(texture.get(), &texW, &texH);
     width = (int)texW;
     height = (int)texH;
 
@@ -77,7 +77,7 @@ void Sprite::Render(int x, int y, int w, int h, float angle) {
     SDL_FRect srcRect{ (float)clipRect.x, (float)clipRect.y, (float)clipRect.w, (float)clipRect.h };
     SDL_FRect dstRect{ dstX, dstY, (float)w, (float)h };
 
-    SDL_RenderTextureRotated(Game::GetInstance().GetRenderer(), texture, &srcRect, &dstRect, angle, nullptr, flip);
+    SDL_RenderTextureRotated(Game::GetInstance().GetRenderer(), texture.get(), &srcRect, &dstRect, angle, nullptr, flip);
 }
 
 int Sprite::GetWidth() {

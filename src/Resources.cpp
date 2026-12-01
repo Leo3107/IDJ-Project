@@ -9,12 +9,26 @@
 
 #include <iostream>
 
-std::map<std::string, SDL_Texture*> Resources::imageTable;
-std::map<std::string, MIX_Audio*> Resources::musicTable;
-std::map<std::string, MIX_Audio*> Resources::soundTable;
-std::map<std::string, TTF_Font*> Resources::fontTable;
+std::unordered_map<std::string, std::shared_ptr<SDL_Texture>> Resources::imageTable;
+std::unordered_map<std::string, std::shared_ptr<MIX_Audio>> Resources::musicTable;
+std::unordered_map<std::string, std::shared_ptr<MIX_Audio>> Resources::soundTable;
+std::unordered_map<std::string, std::shared_ptr<TTF_Font>> Resources::fontTable;
 
-TTF_Font* Resources::GetFont(std::string fontFile, int fontSize) {
+// Remove da tabela as entradas que so a propria tabela ainda referencia
+// (contagem de referencias igual a 1). Ao sair da tabela, o shared_ptr chama
+// o deleter que foi dado na criacao e libera o recurso da SDL.
+template <typename Table>
+static void EraseUnused(Table& table) {
+    for (auto it = table.begin(); it != table.end();) {
+        if (it->second.use_count() == 1) {
+            it = table.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+std::shared_ptr<TTF_Font> Resources::GetFont(std::string fontFile, int fontSize) {
     // A mesma fonte em outro tamanho e outra instancia, entao o tamanho entra na chave.
     std::string key = fontFile + std::to_string(fontSize);
 
@@ -23,94 +37,82 @@ TTF_Font* Resources::GetFont(std::string fontFile, int fontSize) {
         return it->second;
     }
 
-    TTF_Font* font = TTF_OpenFont(fontFile.c_str(), (float)fontSize);
-    if (font == nullptr) {
+    TTF_Font* raw = TTF_OpenFont(fontFile.c_str(), (float)fontSize);
+    if (raw == nullptr) {
         std::cerr << "Erro ao carregar fonte \"" << fontFile << "\": " << SDL_GetError() << std::endl;
         return nullptr;
     }
 
+    std::shared_ptr<TTF_Font> font(raw, [](TTF_Font* f) { TTF_CloseFont(f); });
     fontTable.insert({ key, font });
     return font;
 }
 
 void Resources::ClearFonts() {
-    for (auto& pair : fontTable) {
-        TTF_CloseFont(pair.second);
-    }
-
-    fontTable.clear();
+    EraseUnused(fontTable);
 }
 
-SDL_Texture* Resources::GetImage(std::string file) {
+std::shared_ptr<SDL_Texture> Resources::GetImage(std::string file) {
     auto it = imageTable.find(file);
     if (it != imageTable.end()) {
         return it->second;
     }
 
-    SDL_Texture* texture = IMG_LoadTexture(Game::GetInstance().GetRenderer(), file.c_str());
-    if (texture == nullptr) {
+    SDL_Texture* raw = IMG_LoadTexture(Game::GetInstance().GetRenderer(), file.c_str());
+    if (raw == nullptr) {
         std::cerr << "Erro ao carregar imagem \"" << file << "\": " << SDL_GetError() << std::endl;
         return nullptr;
     }
 
+    std::shared_ptr<SDL_Texture> texture(raw, [](SDL_Texture* t) { SDL_DestroyTexture(t); });
     imageTable.insert({ file, texture });
     return texture;
 }
 
 void Resources::ClearImages() {
-    for (auto& pair : imageTable) {
-        SDL_DestroyTexture(pair.second);
-    }
-
-    imageTable.clear();
+    EraseUnused(imageTable);
 }
 
-MIX_Audio* Resources::GetMusic(std::string file) {
+std::shared_ptr<MIX_Audio> Resources::GetMusic(std::string file) {
     auto it = musicTable.find(file);
     if (it != musicTable.end()) {
         return it->second;
     }
 
     MIX_Mixer* mixer = Game::GetInstance().GetMixer();
-    MIX_Audio* music = MIX_LoadAudio(mixer, file.c_str(), false);
-    if (music == nullptr) {
+    MIX_Audio* raw = MIX_LoadAudio(mixer, file.c_str(), false);
+    if (raw == nullptr) {
         std::cerr << "Erro ao carregar musica \"" << file << "\": " << SDL_GetError() << std::endl;
         return nullptr;
     }
 
+    std::shared_ptr<MIX_Audio> music(raw, [](MIX_Audio* a) { MIX_DestroyAudio(a); });
     musicTable.insert({ file, music });
     return music;
 }
 
 void Resources::ClearMusics() {
-    for (auto& pair : musicTable) {
-        MIX_DestroyAudio(pair.second);
-    }
-
-    musicTable.clear();
+    EraseUnused(musicTable);
 }
 
-MIX_Audio* Resources::GetSound(std::string file) {
+std::shared_ptr<MIX_Audio> Resources::GetSound(std::string file) {
     auto it = soundTable.find(file);
     if (it != soundTable.end()) {
         return it->second;
     }
 
     MIX_Mixer* mixer = Game::GetInstance().GetMixer();
-    MIX_Audio* sound = MIX_LoadAudio(mixer, file.c_str(), false);
-    if (sound == nullptr) {
+    MIX_Audio* raw = MIX_LoadAudio(mixer, file.c_str(), false);
+    if (raw == nullptr) {
         std::cerr << "Erro ao carregar som \"" << file << "\": " << SDL_GetError() << std::endl;
         return nullptr;
     }
 
+    std::shared_ptr<MIX_Audio> sound(raw, [](MIX_Audio* a) { MIX_DestroyAudio(a); });
     soundTable.insert({ file, sound });
     return sound;
 }
 
 void Resources::ClearSounds() {
-    for (auto& pair : soundTable) {
-        MIX_DestroyAudio(pair.second);
-    }
-
-    soundTable.clear();
+    EraseUnused(soundTable);
 }
