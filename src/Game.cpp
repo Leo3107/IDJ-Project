@@ -59,14 +59,25 @@ Game::Game(std::string title, int width, int height) {
         exit(1);
     }
 
-    state = new State();
+    storedState = nullptr;
 
     frameStart = (int)SDL_GetTicks();
     dt = 0;
 }
 
 Game::~Game() {
-    delete state;
+    if (storedState != nullptr) {
+        delete storedState;
+        storedState = nullptr;
+    }
+
+    while (!stateStack.empty()) {
+        stateStack.pop();
+    }
+
+    Resources::ClearImages();
+    Resources::ClearMusics();
+    Resources::ClearSounds();
 
     if (mixer != nullptr) {
         MIX_DestroyMixer(mixer);
@@ -79,19 +90,61 @@ Game::~Game() {
     SDL_Quit();
 }
 
-void Game::Run() {
-    state->Start();
+void Game::Push(State* state) {
+    // Um segundo Push no mesmo quadro substitui o anterior.
+    delete storedState;
+    storedState = state;
+}
 
-    while (!state->QuitRequested()) {
+void Game::PushStoredState() {
+    stateStack.emplace(storedState);
+    storedState = nullptr;
+    stateStack.top()->Start();
+
+    // O tempo gasto carregando o estado nao deve contar no proximo dt.
+    frameStart = (int)SDL_GetTicks();
+}
+
+void Game::Run() {
+    if (storedState == nullptr) {
+        return;
+    }
+    PushStoredState();
+
+    while (!stateStack.empty() && !stateStack.top()->QuitRequested()) {
+        // A ordem importa: primeiro desempilha, depois empilha o novo estado.
+        if (stateStack.top()->PopRequested()) {
+            stateStack.pop();
+            if (!stateStack.empty()) {
+                stateStack.top()->Resume();
+            }
+        }
+
+        if (storedState != nullptr) {
+            if (!stateStack.empty()) {
+                stateStack.top()->Pause();
+            }
+            PushStoredState();
+        }
+
+        if (stateStack.empty()) {
+            break;
+        }
+
         CalculateDeltaTime();
         InputManager::GetInstance().Update();
-        state->Update(dt);
+        stateStack.top()->Update(dt);
 
         SDL_RenderClear(renderer);
-        state->Render();
+        stateStack.top()->Render();
         SDL_RenderPresent(renderer);
 
         SDL_Delay(33);
+    }
+
+    // Os estados sao destruidos antes dos recursos que eles usam.
+    while (!stateStack.empty()) {
+        stateStack.pop();
     }
 
     Resources::ClearImages();
@@ -107,8 +160,8 @@ MIX_Mixer* Game::GetMixer() {
     return mixer;
 }
 
-State& Game::GetState() {
-    return *state;
+State& Game::GetCurrentState() {
+    return *stateStack.top();
 }
 
 float Game::GetDeltaTime() {

@@ -4,6 +4,8 @@
 #include "SDL_include.h"
 
 #include <string>
+#include <stack>
+#include <memory>
 
 #include "Camera.h"
 
@@ -22,7 +24,9 @@ public:
 
     SDL_Renderer* GetRenderer();
     MIX_Mixer* GetMixer();
-    State& GetState();
+    State& GetCurrentState();
+    // O estado so entra na pilha no comeco do proximo quadro.
+    void Push(State* state);
     float GetDeltaTime();
     Camera& GetCamera();
 
@@ -34,14 +38,16 @@ public:
 private:
     Game(std::string title, int width, int height);
     void CalculateDeltaTime();
+    void PushStoredState();
 
     static Game* instance;
 
+    State* storedState;
     SDL_Window* window;
     SDL_Renderer* renderer;
     MIX_Mixer* mixer;
-    State* state;
     Camera camera;
     int frameStart;
     float dt;
+    std::stack<std::unique_ptr<State>> stateStack;
 };

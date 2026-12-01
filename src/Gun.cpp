@@ -112,6 +112,6 @@ void Gun::Shoot(Vec2 target) {
         bulletObject->box.x = gunCenter.x - bulletObject->box.w / 2;
         bulletObject->box.y = gunCenter.y - bulletObject->box.h / 2;
 
-        Game::GetInstance().GetState().AddObject(bulletObject);
+        Game::GetInstance().GetCurrentState().AddObject(bulletObject);
     }
 }

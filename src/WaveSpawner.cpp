@@ -101,7 +101,7 @@ void WaveSpawner::SpawnZombie() {
     zombie->box.x = position.x - zombie->box.w / 2;
     zombie->box.y = position.y - zombie->box.h / 2;
 
-    Game::GetInstance().GetState().AddObject(zombie);
+    Game::GetInstance().GetCurrentState().AddObject(zombie);
 }
 
 void WaveSpawner::SpawnNPC() {
@@ -113,5 +113,5 @@ void WaveSpawner::SpawnNPC() {
     npc->box.x = position.x - npc->box.w / 2;
     npc->box.y = position.y - npc->box.h / 2;
 
-    Game::GetInstance().GetState().AddObject(npc);
+    Game::GetInstance().GetCurrentState().AddObject(npc);
 }

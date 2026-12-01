@@ -17,6 +17,7 @@
         "src/main.cpp",
         "src/Game.cpp",
         "src/State.cpp",
+        "src/StageState.cpp",
         "src/Sprite.cpp",
         "src/Music.cpp",
         "src/Vec2.cpp",

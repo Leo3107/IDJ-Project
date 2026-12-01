@@ -45,12 +45,12 @@ void Character::Start() {
     associated.AddComponent(new Collider(associated, Vec2(0.5f, 0.7f)));
 
     GameObject* gunObject = new GameObject();
-    std::weak_ptr<GameObject> characterPtr = Game::GetInstance().GetState().GetObjectPtr(&associated);
+    std::weak_ptr<GameObject> characterPtr = Game::GetInstance().GetCurrentState().GetObjectPtr(&associated);
 
     Gun* gunComponent = new Gun(*gunObject, characterPtr);
     gunObject->AddComponent(gunComponent);
 
-    gun = Game::GetInstance().GetState().AddObject(gunObject);
+    gun = Game::GetInstance().GetCurrentState().AddObject(gunObject);
 }
 
 void Character::Update(float dt) {
