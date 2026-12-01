@@ -53,6 +53,9 @@
         "-lSDL3_ttf",
         "-static-libgcc",
         "-static-libstdc++",
+        "-Wl,-Bstatic,--whole-archive",
+        "-lwinpthread",
+        "-Wl,--no-whole-archive,-Bdynamic",
         "-mwindows",
         "-o",
         "${workspaceFolder}/Trabalho1.exe"
@@ -87,6 +90,9 @@
         "-lSDL3_ttf",
         "-static-libgcc",
         "-static-libstdc++",
+        "-Wl,-Bstatic,--whole-archive",
+        "-lwinpthread",
+        "-Wl,--no-whole-archive,-Bdynamic",
         "-mwindows",
         "-o",
         "${workspaceFolder}/Trabalho1.exe"
