@@ -19,6 +19,8 @@
         "src/State.cpp",
         "src/StageState.cpp",
         "src/TitleState.cpp",
+        "src/EndState.cpp",
+        "src/GameData.cpp",
         "src/Text.cpp",
         "src/Sprite.cpp",
         "src/Music.cpp",

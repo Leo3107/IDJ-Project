@@ -13,6 +13,8 @@
 #include "Game.h"
 #include "Camera.h"
 #include "Collider.h"
+#include "EndState.h"
+#include "GameData.h"
 
 static const float DEG_TO_RAD = 0.017453292519943295f;
 
@@ -116,6 +118,31 @@ void StageState::Update(float dt) {
         if (objectArray[i]->IsDead()) {
             objectArray.erase(objectArray.begin() + i);
         }
+    }
+
+    // Se a fase ja esta saindo (ESC ou janela fechada), nao ha fim de jogo a avaliar.
+    if (popRequested || quitRequested) {
+        return;
+    }
+
+    // O WaveSpawner se remove quando a ultima wave acaba.
+    bool wavesOver = true;
+    for (int i = 0; i < (int)objectArray.size(); i++) {
+        if (objectArray[i]->GetComponent<WaveSpawner>() != nullptr) {
+            wavesOver = false;
+        }
+    }
+
+    // Character::player so vira nullptr depois da animacao de morte. Enquanto
+    // o jogador estiver morrendo, o fim das waves nao conta como vitoria.
+    Character* player = Character::player;
+    bool defeat = player == nullptr;
+    bool victory = !defeat && player->IsAlive() && wavesOver;
+
+    if (defeat || victory) {
+        GameData::playerVictory = victory;
+        popRequested = true;
+        Game::GetInstance().Push(new EndState());
     }
 }
 

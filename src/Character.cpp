@@ -11,8 +11,30 @@
 #include "State.h"
 #include "Camera.h"
 
+#include <algorithm>
+
 static const int CONTACT_DAMAGE = 10;
 static const float CONTACT_COOLDOWN = 1.0f;
+
+// Area em que os personagens podem andar.
+static const float MAP_X = 640;
+static const float MAP_Y = 512;
+static const float MAP_WIDTH = 1280;
+static const float MAP_HEIGHT = 1536;
+
+// Aplica o deslocamento em um eixo sem deixar passar dos limites. Quem ja
+// esta fora (um NPC que nasceu longe) pode entrar, mas nao se afastar mais.
+static float MoveWithinLimits(float position, float delta, float min, float max) {
+    float next = position + delta;
+
+    if (delta < 0) {
+        next = std::max(next, std::min(position, min));
+    } else if (delta > 0) {
+        next = std::min(next, std::max(position, max));
+    }
+
+    return next;
+}
 
 Character* Character::player = nullptr;
 
@@ -73,8 +95,11 @@ void Character::Update(float dt) {
         taskQueue.pop();
     }
 
-    associated.box.x += speed.x * dt;
-    associated.box.y += speed.y * dt;
+    // Os limites valem para a caixa inteira do personagem.
+    associated.box.x = MoveWithinLimits(associated.box.x, speed.x * dt,
+                                        MAP_X, MAP_X + MAP_WIDTH - associated.box.w);
+    associated.box.y = MoveWithinLimits(associated.box.y, speed.y * dt,
+                                        MAP_Y, MAP_Y + MAP_HEIGHT - associated.box.h);
 
     if (contactCooldown) {
         contactTimer.Update(dt);
