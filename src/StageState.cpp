@@ -78,8 +78,13 @@ void StageState::Resume() {
 void StageState::Update(float dt) {
     InputManager& input = InputManager::GetInstance();
 
-    if (input.QuitRequested() || input.KeyPress(ESCAPE_KEY)) {
+    if (input.QuitRequested()) {
         quitRequested = true;
+    }
+
+    // ESC desempilha a fase e volta para a tela de titulo.
+    if (input.KeyPress(ESCAPE_KEY)) {
+        popRequested = true;
     }
 
     Game::GetInstance().GetCamera().Update(dt);

@@ -1,5 +1,6 @@
 #define INCLUDE_SDL_IMAGE
 #define INCLUDE_SDL_MIXER
+#define INCLUDE_SDL_TTF
 #include "SDL_include.h"
 
 #include "Game.h"
@@ -46,6 +47,12 @@ Game::Game(std::string title, int width, int height) {
         exit(1);
     }
 
+    // No SDL3_ttf o TTF_Init retorna true quando da certo.
+    if (!TTF_Init()) {
+        std::cerr << "Erro ao inicializar o SDL_ttf: " << SDL_GetError() << std::endl;
+        exit(1);
+    }
+
     window = SDL_CreateWindow(title.c_str(), width, height, 0);
     if (window == nullptr) {
         std::cerr << "Erro ao criar a janela: " << SDL_GetError() << std::endl;
@@ -78,6 +85,9 @@ Game::~Game() {
     Resources::ClearImages();
     Resources::ClearMusics();
     Resources::ClearSounds();
+    Resources::ClearFonts();
+
+    TTF_Quit();
 
     if (mixer != nullptr) {
         MIX_DestroyMixer(mixer);
@@ -150,6 +160,7 @@ void Game::Run() {
     Resources::ClearImages();
     Resources::ClearMusics();
     Resources::ClearSounds();
+    Resources::ClearFonts();
 }
 
 SDL_Renderer* Game::GetRenderer() {
